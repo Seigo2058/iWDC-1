@@ -6,7 +6,8 @@ import type {
 } from "@/lib/analyze/types";
 
 /** Parses one dish object in the shape shared by `/api/analyze-food`'s
- *  `data[]` and `/api/foods/{food_id}`'s `data`. Null when it lacks the
+ *  `data[]`, `/api/foods`' `data[]` and
+ *  `/api/foods/{food_id}`'s `data`. Null when it lacks the
  *  English name the rest of the app relies on. */
 export function toFoodData(value: unknown): FoodData | null {
   const raw = asRecord(value);

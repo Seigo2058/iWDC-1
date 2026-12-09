@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import {
   CaptureScreen,
@@ -10,6 +10,11 @@ import {
 import { ProgressText } from "@/components/ui/ProgressText";
 import { runAnalysis } from "@/lib/capture/runAnalysis";
 import { hasStoredAllergySelection } from "@/lib/allergens/storage";
+import {
+  getDevModeSnapshot,
+  getServerDevModeSnapshot,
+  subscribeDevMode,
+} from "@/lib/devMode/storage";
 import { useT } from "@/lib/i18n/useT";
 import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
 import { useCaptureStore } from "@/lib/store/useCaptureStore";
@@ -33,6 +38,13 @@ export function ConfirmStep() {
   );
   const goToStep = useCaptureStore((state) => state.goToStep);
   const analyzing = useCaptureStore((state) => state.analyzing);
+  // Says the photo won't be sent, so a dish list that doesn't match it
+  // isn't mistaken for a bad analysis (dev-mode.md 3).
+  const devMode = useSyncExternalStore(
+    subscribeDevMode,
+    getDevModeSnapshot,
+    getServerDevModeSnapshot,
+  );
 
   // Coming back from the allergy step or the result, the compressed copy of
   // this crop is already there (a new crop clears it).
@@ -119,7 +131,9 @@ export function ConfirmStep() {
     compressing ? (
       <ProgressText text={t("capture.confirming.compressing")} />
     ) : analyzing ? (
-      <ProgressText text={t("capture.confirming.analyzing")} />
+      <ProgressText
+        text={t(devMode ? "capture.confirming.devModeLoading" : "capture.confirming.analyzing")}
+      />
     ) : null;
   const message = errorMessage ?? progressMessage;
 
@@ -130,7 +144,7 @@ export function ConfirmStep() {
       frameClassName="rounded-[32px] bg-[#e2e2e2] shadow-[0_0_12px_rgba(0,0,0,0.24)] md:rounded-[40px] md:border-4 md:border-[rgba(86,67,52,0.16)] md:shadow-[0_0_16px_rgba(0,0,0,0.24)]"
       topBar={
         <CaptureTopBar alert={errorMessage !== null}>
-          {message ?? t("capture.confirming.hint")}
+          {message ?? t(devMode ? "capture.confirming.devModeHint" : "capture.confirming.hint")}
         </CaptureTopBar>
       }
       frame={

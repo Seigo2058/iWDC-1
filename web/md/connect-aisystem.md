@@ -191,7 +191,7 @@ Gemini が空配列を返した場合は `data` を含まずに返す。フロ�
 
 ## 5. 残っている未確定事項
 
-1. **本番/検証環境の backend のオリジン** — `AI_API_ORIGIN` に設定する値。ローカル開発は `http://localhost:8000`。
+1. ~~**本番/検証環境の backend のオリジン**~~ — 決定: Render にデプロイした `https://iwdc-1.onrender.com`（API ドキュメントは `/docs`）。ai/ をローカルで動かす場合は `http://localhost:8000`。
 2. **AI解析の処理時間・タイムアウトの目安** — フロント側は暫定で30秒のタイムアウトを設定している。
 3. **未検出時の返し方を仕様どおり専用ステータスコードにするか** — 現状の実装（3.4）のままでよいか、backend と合意しておく。
 
@@ -261,8 +261,10 @@ Gemini の無料枠はモデルごとにリクエスト数が制限されてい�
 
 ### 7.2 web（`web/`）
 
-1. `web/.env.local` に `AI_API_ORIGIN=http://localhost:8000` を設定する（`next.config.ts` が起動時に読むので、変更したら dev サーバーを再起動する）。
-2. `npm run dev` で起動する。スマホ実機で確認する場合は web の dev サーバーだけを cloudflared で公開すればよい。
+1. `web/.env.local` に `AI_API_ORIGIN=https://iwdc-1.onrender.com` を設定する（ai/ をローカルで動かすなら `http://localhost:8000`）。`next.config.ts` が起動時に読むので、変更したら dev サーバーを再起動する。
+   - 中継するパスは `/api/analyze-food`・`/api/ingredient-detail`・`/api/foods`・`/api/foods/{food_id}`・`/api/chat`。
+   - Render の無料インスタンスはスリープ復帰に約50秒かかり、`/api/chat` はローカル Ollama を最大45秒待ってから Gemini に切り替えるため、`next.config.ts` の中継タイムアウトを既定の30秒から120秒に延ばしている。
+2. `npm run dev` で起動する。HTTPS を中継検査するネットワーク（学内LANなど）では Node.js が Render の証明書を検証できず、中継が `self-signed certificate in certificate chain` で500になる。その場合は `NODE_OPTIONS=--use-system-ca npm run dev` で OS の証明書ストアを使わせる。スマホ実機で確認する場合は web の dev サーバーだけを cloudflared で公開すればよい。
 
 ## 8. フロントエンド連携チェックリスト
 

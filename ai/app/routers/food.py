@@ -137,6 +137,21 @@ async def analyze_food(
         print(f"\n[DEBUG ERROR] analyze_food failed: {str(e)}")
         raise HTTPException(status_code=500, detail=f"AI Processing Error: {str(e)}")
 
+@router.get("/foods")
+async def list_foods(db: AsyncSession = Depends(get_session)):
+    """Every dish in the database, in food_id order, in the same shape as
+    /foods/{food_id}. For the web app's developer mode, which lists them all
+    instead of analyzing a photo; no AI involved. An empty database is an
+    empty list."""
+    try:
+        result = await db.execute(select(FoodItem).order_by(FoodItem.food_id))
+        items = result.scalars().all()
+    except Exception as e:
+        print(f"\n[DEBUG ERROR] list_foods failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Database error.")
+
+    return {"status": "success", "data": [food_to_dict(item) for item in items]}
+
 @router.get("/foods/{food_id}")
 async def get_food(food_id: int, db: AsyncSession = Depends(get_session)):
     # "Not found" stays a 200 with a status, like /analyze-food: the web app
