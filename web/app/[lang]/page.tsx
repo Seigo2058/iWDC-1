@@ -1,3 +1,4 @@
+import { DeveloperModeToggle } from "@/components/home/DeveloperModeToggle";
 import { MyAllergiesCard } from "@/components/home/MyAllergiesCard";
 import { RecentScans } from "@/components/home/RecentScans";
 import { StartScanningCard } from "@/components/home/StartScanningCard";
@@ -12,6 +13,10 @@ export default function HomePage() {
         <MyAllergiesCard />
       </div>
       <RecentScans />
+      {/* Last on the page, out of the way of everyday use (dev-mode.md 2). */}
+      <div className="px-gutter pb-10 md:pb-16">
+        <DeveloperModeToggle />
+      </div>
     </div>
   );
 }

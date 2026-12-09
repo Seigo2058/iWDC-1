@@ -193,7 +193,7 @@ const response = await fetch("/api/analyze-food", {
 
 ## 5. ประเด็นที่ยังไม่ได้ข้อสรุป
 
-1. **origin ของ backend ในสภาพแวดล้อม production/ทดสอบ** — ค่าที่จะตั้งใน `AI_API_ORIGIN` สำหรับการพัฒนาในเครื่องคือ `http://localhost:8000`
+1. ~~**origin ของ backend ในสภาพแวดล้อม production/ทดสอบ**~~ — ตัดสินแล้ว: `https://iwdc-1.onrender.com` ที่ deploy บน Render (เอกสาร API อยู่ที่ `/docs`) หากรัน ai/ ในเครื่องให้ใช้ `http://localhost:8000`
 2. **เวลาประมวลผลการวิเคราะห์ด้วย AI・เกณฑ์ timeout** — ฝั่ง frontend ตั้ง timeout ชั่วคราวไว้ 30 วินาที
 3. **จะเปลี่ยนวิธีคืนค่าเมื่อไม่พบอาหารให้เป็น status code เฉพาะตามข้อกำหนดหรือไม่** — ตกลงกับ backend ว่าจะใช้การพัฒนาปัจจุบัน (3.4) ต่อไปได้หรือไม่
 
@@ -262,8 +262,10 @@ python3 -m venv .venv          # ครั้งแรกเท่านั้�
 
 ### 7.2 web (`web/`)
 
-1. ตั้งค่า `AI_API_ORIGIN=http://localhost:8000` ใน `web/.env.local` (`next.config.ts` อ่านค่าตอนเริ่มทำงาน หากเปลี่ยนให้รีสตาร์ท dev server)
-2. เริ่มทำงานด้วย `npm run dev` หากทดสอบบนสมาร์ทโฟนจริง เปิดเผยเฉพาะ dev server ของ web ผ่าน cloudflared ก็พอ
+1. ตั้งค่า `AI_API_ORIGIN=https://iwdc-1.onrender.com` ใน `web/.env.local` (หากรัน ai/ ในเครื่องให้ใช้ `http://localhost:8000`) `next.config.ts` อ่านค่าตอนเริ่มทำงาน หากเปลี่ยนให้รีสตาร์ท dev server
+   - path ที่ส่งต่อคือ `/api/analyze-food`, `/api/ingredient-detail`, `/api/foods`, `/api/foods/{food_id}` และ `/api/chat`
+   - instance ฟรีของ Render ใช้เวลาประมาณ 50 วินาทีในการตื่นจากโหมดสลีป และ `/api/chat` จะรอ Ollama ในเครื่องสูงสุด 45 วินาทีก่อนสลับไปใช้ Gemini จึงขยาย timeout ของการส่งต่อใน `next.config.ts` จากค่าเริ่มต้น 30 วินาทีเป็น 120 วินาที
+2. เริ่มทำงานด้วย `npm run dev` หากทดสอบบนสมาร์ทโฟนจริง เปิดเผยเฉพาะ dev server ของ web ผ่าน cloudflared ก็พอ หากใช้เครือข่ายที่ตรวจสอบ HTTPS แบบดักกลาง (เช่น LAN ของมหาวิทยาลัย) Node.js จะตรวจสอบใบรับรองของ Render ไม่ผ่าน และการส่งต่อจะได้ 500 พร้อม `self-signed certificate in certificate chain` ในกรณีนั้นให้รันด้วย `NODE_OPTIONS=--use-system-ca npm run dev` เพื่อใช้ที่เก็บใบรับรองของ OS
 
 ## 8. รายการตรวจสอบการเชื่อมต่อฝั่ง frontend
 

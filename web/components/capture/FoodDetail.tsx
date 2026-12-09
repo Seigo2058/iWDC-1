@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { AllergenCardIcon } from "@/components/allergies/AllergenIcon";
 import { IngredientDetailModal } from "@/components/capture/IngredientDetailModal";
+import { FoodChat } from "@/components/food/FoodChat";
 import { DishPhoto } from "@/components/home/DishPhoto";
 import { useLang } from "@/components/i18n/I18nProvider";
 import { matchAllergens, toAllergenId } from "@/lib/allergens/matchAllergens";
@@ -50,7 +51,9 @@ const CHILIES: Record<SpicyLevel, number> = {
  *  card, its photo, the name/description area below it, and the card
  *  column. */
 export const FOOD_DETAIL_LAYOUT = {
-  page: "flex flex-1 flex-col bg-[#f0f0f0] px-gutter pb-10 pt-[30px] font-brand md:h-[calc(100dvh-var(--site-header-height))] md:flex-none md:overflow-y-auto md:pb-16 md:pt-[55px]",
+  // The bottom padding leaves room for the AI chat button fixed to the
+  // screen's bottom right (FoodChat), so Home can scroll clear of it.
+  page: "flex flex-1 flex-col bg-[#f0f0f0] px-gutter pb-28 pt-[30px] font-brand md:h-[calc(100dvh-var(--site-header-height))] md:flex-none md:overflow-y-auto md:pb-32 md:pt-[55px]",
   grid: "grid gap-[19px] md:grid-cols-[859fr_512fr] md:items-start md:gap-[37px]",
   photoCard:
     "overflow-hidden rounded-[32px] border border-[rgba(86,67,52,0.16)] bg-white md:sticky md:top-0 md:flex md:max-h-(--photo-card-max-h) md:flex-col md:rounded-[48px] md:border-0 md:px-[19px] md:pt-[23px] md:[--photo-card-max-h:calc(100dvh-var(--site-header-height)-55px-4rem)]",
@@ -99,7 +102,8 @@ const CHIP_CLASS =
  *  On PC the screen below the header scrolls on its own, with the photo card
  *  held in place (shrinking its photo to fit the screen's height) while the
  *  cards scroll past. Home (and Back, when given) at the end. Sections
- *  without data are left out. */
+ *  without data are left out. An AI chat about the dish opens from a button
+ *  fixed to the bottom right. */
 export function FoodDetail({ food, capturedPhotoUrl, onBack }: FoodDetailProps) {
   const t = useT();
   const lang = useLang();
@@ -435,6 +439,9 @@ export function FoodDetail({ food, capturedPhotoUrl, onBack }: FoodDetailProps) 
           </div>
         </div>
       </div>
+
+      {/* A new conversation per dish. */}
+      <FoodChat key={food.nameEn} dishName={food.nameEn} displayName={name} />
 
       {openIngredient && (
         <IngredientDetailModal

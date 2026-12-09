@@ -59,7 +59,9 @@
         "quota": "The AI has reached today's usage limit. Please try again later."
       },
       "label": "Confirm Image",
-      "hint": "Make sure text is readable."
+      "hint": "Make sure text is readable.",
+      "devModeHint": "Developer mode: the photo won't be sent",
+      "devModeLoading": "Loading all dishes from the database..."
     },
     "result": {
       "ingredients": "Ingredients",
@@ -168,6 +170,10 @@
       "title": "My Allergies",
       "edit": "Edit",
       "notSet": "Not set"
+    },
+    "devMode": {
+      "title": "Developer mode",
+      "description": "When on, photos aren't sent to the AI; scanning lists every dish in the database instead."
     }
   },
   "recentScans": {
@@ -213,6 +219,31 @@
     "unexpected": {
       "title": "Something Went Wrong",
       "message": "An unexpected error occurred. Please try again."
+    }
+  },
+  "foodChat": {
+    "open": "Ask AI",
+    "title": "Ask AI about {{name}}",
+    "greeting": "Ask me anything about {{name}}.",
+    "suggestions": {
+      "taste": "What does it taste like?",
+      "spicy": "Is it spicy?",
+      "howToEat": "How do I eat it?"
+    },
+    "placeholder": "Type your question",
+    "inputLabel": "Question",
+    "send": "Send",
+    "thinking": "Thinking...",
+    "retry": "Try again",
+    "close": "Close",
+    "disclaimer": "Answers are written by AI and may be inaccurate. Don't rely on them for allergies; always check with the restaurant.",
+    "error": {
+      "network": "Couldn't reach the server. Check your connection and try again.",
+      "timeout": "The answer took too long. Please try again.",
+      "config": "The app isn't set up correctly. Please contact the administrator.",
+      "server": "Couldn't get an answer. Please try again.",
+      "busy": "The AI is busy right now. Please wait a moment and try again.",
+      "quota": "The AI has reached today's usage limit. Please try again later."
     }
   }
 }
