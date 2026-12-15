@@ -208,6 +208,8 @@ async def chat_with_ai(request: ChatRequest):
         
         return {"status": "success", "reply": reply}
         
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"\n[DEBUG ERROR] chat endpoint failed: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Chat Error: {str(e)}")
