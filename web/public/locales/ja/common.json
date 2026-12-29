@@ -163,7 +163,8 @@
   },
   "nav": {
     "home": "ホーム",
-    "language": "言語"
+    "language": "言語",
+    "profile": "マイページ"
   },
   "home": {
     "myAllergies": {
@@ -244,5 +245,46 @@
       "busy": "AIが混み合っています。少し時間をおいてもう一度お試しください。",
       "quota": "AIの本日の利用上限に達しました。時間をおいてお試しください。"
     }
+  },
+  "auth": {
+    "headline1": "メニューをスキャン。",
+    "headline2": "どこでも安心して食事を。",
+    "snapTitle": "メニューを撮影",
+    "snapBody": "印刷されたメニュー、看板、手書きの料理名に対応。",
+    "spotTitle": "アレルゲンと制限を確認",
+    "spotBody": "アレルギー、ハラール、ヴィーガン、栄養の上限をすぐに表示。",
+    "showTitle": "現地の言葉で店員に提示",
+    "showBody": "言葉の壁なく、食事の要望を正確に伝えられます。",
+    "google": "Googleでログイン",
+    "or": "または",
+    "guest": "ゲストとして続ける",
+    "error": "ログインに失敗しました。もう一度お試しください。"
+  },
+  "profile": {
+    "profile": "プロフィール",
+    "safety": "食の安全と好み",
+    "account": "アカウント",
+    "noName": "名前未設定",
+    "editName": "名前を編集",
+    "name": "名前",
+    "allergies": "アレルギー",
+    "religion": "宗教上の制限",
+    "diet": "食事スタイル",
+    "meal": "1食あたりの目安",
+    "notes": "メモ",
+    "myAccount": "マイアカウント",
+    "signOut": "ログアウト",
+    "back": "戻る",
+    "none": "なし",
+    "notSet": "未設定",
+    "more": "他{{count}}件",
+    "calories": "カロリー (kcal)",
+    "protein": "たんぱく質 (g)",
+    "carbs": "炭水化物 (g)",
+    "fat": "脂質 (g)",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "saveError": "保存できませんでした。もう一度お試しください。",
+    "signOutError": "ログアウトできませんでした。もう一度お試しください。"
   }
 }

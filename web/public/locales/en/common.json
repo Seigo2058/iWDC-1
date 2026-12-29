@@ -163,7 +163,8 @@
   },
   "nav": {
     "home": "Home",
-    "language": "Language"
+    "language": "Language",
+    "profile": "My page"
   },
   "home": {
     "myAllergies": {
@@ -245,5 +246,46 @@
       "busy": "The AI is busy right now. Please wait a moment and try again.",
       "quota": "The AI has reached today's usage limit. Please try again later."
     }
+  },
+  "auth": {
+    "headline1": "Scan any menu.",
+    "headline2": "Eat safely anywhere.",
+    "snapTitle": "Snap any menu",
+    "snapBody": "Works with printed menus, signs, or handwritten dishes.",
+    "spotTitle": "Spot allergens & rules",
+    "spotBody": "Flags allergies, Halal, Vegan, and nutrition limits instantly.",
+    "showTitle": "Show staff in local language",
+    "showBody": "Communicate dietary needs clearly without language barriers.",
+    "google": "Sign in with Google",
+    "or": "or",
+    "guest": "Continue as guest",
+    "error": "Sign-in failed. Please try again."
+  },
+  "profile": {
+    "profile": "PROFILE",
+    "safety": "FOOD SAFETY & PREFERENCES",
+    "account": "ACCOUNT",
+    "noName": "No name",
+    "editName": "Edit name",
+    "name": "Name",
+    "allergies": "Allergies",
+    "religion": "Religious Restrictions",
+    "diet": "Dietary Style",
+    "meal": "Your Per-Meal Guide",
+    "notes": "Notes",
+    "myAccount": "My Account",
+    "signOut": "Sign Out",
+    "back": "Back",
+    "none": "None",
+    "notSet": "Not set",
+    "more": "+{{count}} more",
+    "calories": "Calories (kcal)",
+    "protein": "Protein (g)",
+    "carbs": "Carbs (g)",
+    "fat": "Fat (g)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saveError": "Couldn't save. Please try again.",
+    "signOutError": "Couldn't sign out. Please try again."
   }
 }

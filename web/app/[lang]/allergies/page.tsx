@@ -28,21 +28,30 @@ export default function AllergiesPage() {
     getServerAllergySelectionSnapshot,
   );
 
+  // Opened from the profile screen, Back and Save return there instead.
+  const leave = () => {
+    if (new URLSearchParams(window.location.search).get("from") === "profile") {
+      router.push(`/${lang}/profile`);
+    } else {
+      router.push(`/${lang}`);
+    }
+  };
+
   const handleSave = (ids: string[]) => {
     saveAllergySelection(ids);
-    router.push(`/${lang}`);
+    leave();
   };
 
   return (
     <div className="flex flex-1 flex-col">
       <AllergySelectionForm
-        // Remounts once the real stored value replaces the empty server
-        // snapshot, so the form's internal selection state picks it up
+        // Remounts once the stored value replaces the empty server snapshot
+        // (or arrives from the database), so the form's internal selection state picks it up
         // (it only reads `initialSelected` on first mount).
-        key={initialSelected === getServerAllergySelectionSnapshot() ? "pending" : "ready"}
+        key={initialSelected.join(",")}
         initialSelected={initialSelected}
         onSave={handleSave}
-        onBack={() => router.push(`/${lang}`)}
+        onBack={leave}
       />
     </div>
   );
