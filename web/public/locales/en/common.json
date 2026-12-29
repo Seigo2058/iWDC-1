@@ -158,7 +158,12 @@
       "gluten": "Gluten",
       "gelatin": "Gelatin",
       "pork": "Pork",
-      "alcohol": "Alcohol"
+      "alcohol": "Alcohol",
+      "garlic": "Garlic",
+      "onion": "Onion",
+      "leek_scallion": "Leek/Scallion",
+      "chives": "Chives",
+      "rakkyo": "Rakkyo"
     }
   },
   "nav": {
@@ -287,5 +292,65 @@
     "cancel": "Cancel",
     "saveError": "Couldn't save. Please try again.",
     "signOutError": "Couldn't sign out. Please try again."
+  },
+  "setup": {
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "save": "Save",
+    "saveError": "Couldn't save. Please try again.",
+    "progress": "Step {{current}} of {{total}}",
+    "name": {
+      "title": "Who is this profile for?",
+      "description": "Enter a name or nickname to personalize your food safety checks.",
+      "label": "User Name",
+      "placeholder": "e.g. Somchai",
+      "hint": "You can update your preferences anytime in Settings."
+    },
+    "allergy": {
+      "title": "Any food allergies?",
+      "description": "Select all ingredients you must avoid. We’ll flag them in red on every menu."
+    },
+    "religion": {
+      "title": "Religious needs?",
+      "description": "Select any ingredients or spices restricted by your faith.",
+      "spicesTitle": "Avoid Five Pungent Spices",
+      "spicesBody": "Garlic, onion, leek/scallion, chives, and rakkyo. Commonly avoided in Buddhist diets."
+    },
+    "diet": {
+      "title": "Dietary needs?",
+      "description": "Choose your eating style, such as Vegan or Vegetarian.",
+      "vegan": "Vegan",
+      "veganBody": "Avoid all animal-derived ingredients, such as meat, seafood, eggs, dairy, gelatin, and honey.",
+      "vegetarian": "Vegetarian",
+      "vegetarianBody": "Avoid meat and seafood (eggs and dairy are allowed)."
+    },
+    "nutrition": {
+      "title": "Any nutrition limits?",
+      "description": "Enter your sex and age to estimate per-meal targets. Choose your activity level. You can adjust the numbers anytime.",
+      "gender": "Gender",
+      "male": "Male",
+      "female": "Female",
+      "age": "Age Group",
+      "ageOption": "{{range}} years",
+      "ageOver": "75+ years",
+      "activity": "Activity Level",
+      "activityHelp": "Low: mostly sitting. Moderate: sitting, with some walking, commuting or light exercise. High: on your feet or exercising regularly.",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "calories": "CALORIES",
+      "protein": "PROTEIN",
+      "fat": "FAT",
+      "carbs": "CARBS",
+      "note": "Per meal: one third of the daily reference intake. You can change the limits in your profile.",
+      "loadError": "Couldn't load the reference values. You can type your own numbers."
+    },
+    "notes": {
+      "title": "Any additional notes?",
+      "description": "Add specific ingredients or preferences for our AI to watch out for.",
+      "label": "Notes",
+      "placeholder": "e.g. Avoid fish sauce and dashi"
+    }
   }
 }

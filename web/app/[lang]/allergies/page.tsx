@@ -28,18 +28,9 @@ export default function AllergiesPage() {
     getServerAllergySelectionSnapshot,
   );
 
-  // Opened from the profile screen, Back and Save return there instead.
-  const leave = () => {
-    if (new URLSearchParams(window.location.search).get("from") === "profile") {
-      router.push(`/${lang}/profile`);
-    } else {
-      router.push(`/${lang}`);
-    }
-  };
-
   const handleSave = (ids: string[]) => {
     saveAllergySelection(ids);
-    leave();
+    router.push(`/${lang}`);
   };
 
   return (
@@ -51,7 +42,7 @@ export default function AllergiesPage() {
         key={initialSelected.join(",")}
         initialSelected={initialSelected}
         onSave={handleSave}
-        onBack={leave}
+        onBack={() => router.push(`/${lang}`)}
       />
     </div>
   );

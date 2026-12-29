@@ -22,8 +22,13 @@ function parsePending(raw: string | undefined): Pending | null {
   }
 }
 
-/** Exchanges Google's code for an ID token and signs in to Supabase with it. */
-async function signIn(code: string, redirectUri: string, nonce: string): Promise<boolean> {
+/** Exchanges Google's code for an ID token and signs in to Supabase with it.
+ *  Returns where to go next, or null if sign-in failed. */
+async function signIn(
+  code: string,
+  redirectUri: string,
+  nonce: string,
+): Promise<"home" | "setup" | null> {
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     body: new URLSearchParams({
@@ -41,7 +46,7 @@ async function signIn(code: string, redirectUri: string, nonce: string): Promise
   };
   if (!response.ok || !body.id_token) {
     console.error("[auth/google] token exchange failed", response.status, body.error);
-    return false;
+    return null;
   }
 
   const supabase = await createClient();
@@ -53,13 +58,22 @@ async function signIn(code: string, redirectUri: string, nonce: string): Promise
   });
   if (error) {
     console.error("[auth/google] Supabase sign-in failed", error.message);
-    return false;
+    return null;
   }
   // AuthSync tries again if this fails; don't undo the sign-in over it.
-  await ensureUserId(supabase, data.user).catch((e) =>
-    console.error("[auth/google] could not create user row", e),
-  );
-  return true;
+  try {
+    const userId = await ensureUserId(supabase, data.user);
+    const profile = await supabase
+      .from("users")
+      .select("onboarded_at")
+      .eq("user_id", userId)
+      .single();
+    if (profile.error) throw profile.error;
+    return profile.data.onboarded_at ? "home" : "setup";
+  } catch (e) {
+    console.error("[auth/google] could not read the user row", e);
+    return "home";
+  }
 }
 
 /** Where Google returns after sign-in. */
@@ -72,11 +86,11 @@ export async function GET(request: Request) {
   const lang = pending && isSupportedLocale(pending.lang) ? pending.lang : DEFAULT_LOCALE;
   const code = params.get("code");
   // state must match the cookie, so another site can't complete a sign-in here.
-  const signedIn =
-    code !== null &&
-    pending !== null &&
-    params.get("state") === pending.state &&
-    (await signIn(code, `${publicOrigin(request)}${CALLBACK_PATH}`, pending.nonce));
+  const next =
+    code !== null && pending !== null && params.get("state") === pending.state
+      ? await signIn(code, `${publicOrigin(request)}${CALLBACK_PATH}`, pending.nonce)
+      : null;
 
-  redirect(signedIn ? `/${lang}` : `/${lang}/login?error=auth`);
+  if (!next) redirect(`/${lang}/login?error=auth`);
+  redirect(next === "setup" ? `/${lang}/setup` : `/${lang}`);
 }
