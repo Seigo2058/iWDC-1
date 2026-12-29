@@ -1,5 +1,5 @@
 /** Categories and items are defined in allergy-selection.md 4 (21 items in
- *  8 categories, as in the Figma allergy screen "Allergies(3)"). Category/item labels live in the locale
+ *  8 categories, plus the five pungent spices, as in the Figma allergy screen "Allergies(3)"). Category/item labels live in the locale
  *  files under `allergies.categories` / `allergies.items`, keyed by id. */
 
 export type AllergenCategory =
@@ -51,7 +51,16 @@ export const ALLERGEN_ITEMS: readonly AllergenItem[] = [
   { id: "beef", category: "religion" },
   { id: "pork", category: "religion" },
   { id: "alcohol", category: "religion" },
+  // The five pungent spices, chosen on the religion setup screen. They have
+  // no card icon; the ids are allergy.allergy_code.
+  { id: "garlic", category: "religion" },
+  { id: "onion", category: "religion" },
+  { id: "leek_scallion", category: "religion" },
+  { id: "chives", category: "religion" },
+  { id: "rakkyo", category: "religion" },
 ];
+
+export const PUNGENT_SPICE_IDS = ["garlic", "onion", "leek_scallion", "chives", "rakkyo"];
 
 export function itemsByCategory(
   category: AllergenCategory,

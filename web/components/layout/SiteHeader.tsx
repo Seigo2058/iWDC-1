@@ -20,10 +20,15 @@ export function SiteHeader() {
   const pathname = usePathname();
   const step = useCaptureStore((state) => state.step);
 
-  // Login and profile use the newer "Navigation Bar-v2" design: one
-  // combined mark on the left, buttons on the right.
+  // Login, profile and the setup screens use the newer "Navigation Bar-v2"
+  // design: one combined mark on the left, buttons on the right.
   const isLogin = pathname === `/${lang}/login`;
-  if (isLogin || pathname === `/${lang}/profile`) {
+  const usesNewBar =
+    isLogin ||
+    pathname === `/${lang}/profile` ||
+    pathname === `/${lang}/setup` ||
+    (pathname === `/${lang}/capture` && step === "allergy");
+  if (usesNewBar) {
     return (
       <header className="sticky top-0 z-30 bg-[#ff8500] px-[21px]">
         <div className="relative mx-auto flex h-(--site-header-height) max-w-[560px] items-center justify-between">
@@ -41,7 +46,11 @@ export function SiteHeader() {
           <div className="flex items-center gap-[13px]">
             <LanguageSwitcher pill />
             {!isLogin && (
-              <Link href={`/${lang}/profile`} aria-label={t("nav.profile")} aria-current="page">
+              <Link
+                href={`/${lang}/profile`}
+                aria-label={t("nav.profile")}
+                aria-current={pathname === `/${lang}/profile` ? "page" : undefined}
+              >
                 <Image src="/images/auth/nav-user.svg" alt="" width={32} height={32} />
               </Link>
             )}

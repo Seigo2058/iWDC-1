@@ -13,23 +13,23 @@ import {
   subscribeAllergySelection,
 } from "@/lib/allergens/storage";
 import { forgetGuest } from "@/lib/auth/guest";
+import { clearGuestSettings, type DietStyle, type Nutrition } from "@/lib/settings/storage";
 import { useT } from "@/lib/i18n/useT";
 import { createClient } from "@/lib/supabase/client";
 
 const NUTRITION_FIELDS = [
-  { column: "calories_kcal", label: "calories", unit: "kcal", prefix: "" },
-  { column: "protein_g", label: "protein", unit: "g", prefix: "P " },
-  { column: "carbs_g", label: "carbs", unit: "g", prefix: "C " },
-  { column: "fat_g", label: "fat", unit: "g", prefix: "F " },
+  { column: "calories_kcal", unit: "kcal", prefix: "" },
+  { column: "protein_g", unit: "g", prefix: "P " },
+  { column: "carbs_g", unit: "g", prefix: "C " },
+  { column: "fat_g", unit: "g", prefix: "F " },
 ] as const;
-
-export type Nutrition = Record<(typeof NUTRITION_FIELDS)[number]["column"], number | null>;
 
 interface ProfileViewProps {
   userId: number;
   email: string;
   name: string;
   note: string;
+  diet: DietStyle | null;
   nutrition: Nutrition | null;
 }
 
@@ -86,87 +86,40 @@ function RowContent({
   );
 }
 
-/** Inline editor: the designs have no separate edit screens. */
-function Editor({
-  onSubmit,
-  onCancel,
-  busy,
-  failed,
-  children,
-}: {
-  onSubmit: (form: FormData) => void;
-  onCancel: () => void;
-  busy: boolean;
-  failed: boolean;
-  children: ReactNode;
-}) {
-  const t = useT();
-  return (
-    <form
-      onSubmit={(event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        onSubmit(new FormData(event.currentTarget));
-      }}
-      className="flex flex-col gap-3 px-[27px] pb-4"
-    >
-      {children}
-      {failed && (
-        <p role="alert" className="text-sm text-[#c00000]">
-          {t("profile.saveError")}
-        </p>
-      )}
-      <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm font-bold text-[#564334]">
-          {t("profile.cancel")}
-        </button>
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-full bg-[#ff8500] px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
-        >
-          {t("profile.save")}
-        </button>
-      </div>
-    </form>
-  );
-}
-
 /** Figma: "Profile" (1577:10650). */
-export function ProfileView({ userId, email, name, note, nutrition }: ProfileViewProps) {
+export function ProfileView({ userId, email, name, note, diet, nutrition }: ProfileViewProps) {
   const t = useT();
   const lang = useLang();
   const router = useRouter();
   const selection = useSyncExternalStore(subscribeAllergySelection, getStoredAllergySelectionSnapshot, () => null);
 
-  const [saved, setSaved] = useState({ name, note, nutrition });
-  const [editing, setEditing] = useState<"name" | "meal" | "notes" | null>(null);
+  const [savedName, setSavedName] = useState(name);
+  const [editingName, setEditingName] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
 
-  const open = (target: typeof editing) => {
-    setFailed(false);
-    setEditing((current) => (current === target ? null : target));
-  };
-
-  const save = async (table: "users" | "user_nutrition", values: object, next: Partial<typeof saved>) => {
+  const saveName = async (value: string) => {
     setBusy(true);
     setFailed(false);
-    const supabase = createClient();
-    const query =
-      table === "users"
-        ? supabase.from(table).update(values).eq("user_id", userId).select("user_id").single()
-        : supabase.from(table).upsert({ user_id: userId, ...values }).select("user_id").single();
-    const { error } = await query;
+    const { error } = await createClient()
+      .from("users")
+      .update({ user_name: value || null })
+      .eq("user_id", userId)
+      .select("user_id")
+      .single();
     setBusy(false);
     if (error) {
       setFailed(true);
       return;
     }
-    setSaved((current) => ({ ...current, ...next }));
-    setEditing(null);
+    setSavedName(value);
+    setEditingName(false);
     router.refresh();
   };
+
+  // Each setting is edited on its setup screen, which returns here.
+  const edit = (step: string) => `/${lang}/setup?step=${step}`;
 
   const signOut = async () => {
     setSignOutFailed(false);
@@ -178,6 +131,7 @@ export function ProfileView({ userId, email, name, note, nutrition }: ProfileVie
     }
     // Don't leave this account's allergies for the next person on the device.
     clearStoredAllergySelection();
+    clearGuestSettings();
     forgetGuest();
     router.replace(`/${lang}/login`);
     router.refresh();
@@ -195,7 +149,7 @@ export function ProfileView({ userId, email, name, note, nutrition }: ProfileVie
 
   const mealSummary =
     NUTRITION_FIELDS.flatMap(({ column, unit, prefix }) => {
-      const value = saved.nutrition?.[column];
+      const value = nutrition?.[column];
       return value == null ? [] : [`${prefix}${value} ${unit}`];
     }).join(" · ") || t("profile.notSet");
 
@@ -210,30 +164,49 @@ export function ProfileView({ userId, email, name, note, nutrition }: ProfileVie
           <div className="flex h-[92px] items-center gap-[17px] px-[31px]">
             <RowIcon glyph={{ src: "user.svg", width: 24, height: 24 }} />
             <p className="min-w-0 flex-1 truncate text-lg font-bold text-[#564334]">
-              {saved.name || t("profile.noName")}
+              {savedName || t("profile.noName")}
             </p>
-            <button type="button" onClick={() => open("name")} aria-label={t("profile.editName")} aria-expanded={editing === "name"}>
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(false);
+                setEditingName((current) => !current);
+              }}
+              aria-label={t("profile.editName")}
+              aria-expanded={editingName}
+            >
               <Image src="/images/auth/edit-circle.svg" alt="" width={30} height={30} />
             </button>
           </div>
-          {editing === "name" && (
-            <Editor
-              busy={busy}
-              failed={failed}
-              onCancel={() => setEditing(null)}
-              onSubmit={(form) => {
-                const value = String(form.get("name")).trim();
-                save("users", { user_name: value || null }, { name: value });
+          {editingName && (
+            <form
+              onSubmit={(event: FormEvent<HTMLFormElement>) => {
+                event.preventDefault();
+                void saveName(String(new FormData(event.currentTarget).get("name")).trim());
               }}
+              className="flex flex-col gap-3 px-[27px] pb-4"
             >
-              <input name="name" defaultValue={saved.name} maxLength={100} aria-label={t("profile.name")} className={INPUT} />
-            </Editor>
+              <input name="name" defaultValue={savedName} maxLength={100} aria-label={t("profile.name")} className={INPUT} />
+              {failed && (
+                <p role="alert" className="text-sm text-[#c00000]">
+                  {t("profile.saveError")}
+                </p>
+              )}
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setEditingName(false)} className="rounded-full px-4 py-2 text-sm font-bold text-[#564334]">
+                  {t("profile.cancel")}
+                </button>
+                <button type="submit" disabled={busy} className="rounded-full bg-[#ff8500] px-5 py-2 text-sm font-bold text-white disabled:opacity-60">
+                  {t("profile.save")}
+                </button>
+              </div>
+            </form>
           )}
         </section>
 
         <h2 className={`${heading} mt-[55px]`}>{t("profile.safety")}</h2>
         <section className={`${card} pb-[11px] pt-1`}>
-          <Link href={`/${lang}/allergies?from=profile`} className={`${ROW} h-[82px]`}>
+          <Link href={edit("allergy")} className={`${ROW} h-[82px]`}>
             <RowContent
               icon={<RowIcon glyph={{ src: "nuts.svg", width: 16, height: 19 }} />}
               title={t("profile.allergies")}
@@ -241,8 +214,7 @@ export function ProfileView({ userId, email, name, note, nutrition }: ProfileVie
             />
           </Link>
           {DIVIDER}
-          {/* Religious restrictions are chosen on the allergy screen. */}
-          <Link href={`/${lang}/allergies?from=profile`} className={`${ROW} h-[82px]`}>
+          <Link href={edit("religion")} className={`${ROW} h-[82px]`}>
             <RowContent
               icon={<RowIcon circle="religion-circle.svg" />}
               title={t("profile.religion")}
@@ -250,73 +222,25 @@ export function ProfileView({ userId, email, name, note, nutrition }: ProfileVie
             />
           </Link>
           {DIVIDER}
-          {/* Not editable yet: no column stores a dietary style. */}
-          <div className={`${ROW} h-[82px]`}>
+          <Link href={edit("diet")} className={`${ROW} h-[82px]`}>
             <RowContent
               icon={<RowIcon glyph={{ src: "leaf.svg", width: 20, height: 22 }} />}
               title={t("profile.diet")}
-              value={t("profile.none")}
+              value={diet ? t(`setup.diet.${diet}`) : t("profile.none")}
             />
-          </div>
+          </Link>
           {DIVIDER}
-          <button type="button" onClick={() => open("meal")} aria-expanded={editing === "meal"} className={`${ROW} h-[82px]`}>
+          <Link href={edit("nutrition")} className={`${ROW} h-[82px]`}>
             <RowContent icon={<RowIcon circle="meal-circle.svg" />} title={t("profile.meal")} value={mealSummary} />
-          </button>
-          {editing === "meal" && (
-            <Editor
-              busy={busy}
-              failed={failed}
-              onCancel={() => setEditing(null)}
-              onSubmit={(form) => {
-                const values = Object.fromEntries(
-                  NUTRITION_FIELDS.map(({ column }) => {
-                    const raw = String(form.get(column));
-                    return [column, raw === "" ? null : Number(raw)];
-                  }),
-                ) as Nutrition;
-                save("user_nutrition", values, { nutrition: values });
-              }}
-            >
-              <div className="grid grid-cols-2 gap-3">
-                {NUTRITION_FIELDS.map(({ column, label }) => (
-                  <label key={column} className="text-sm text-[#6c6c6c]">
-                    {t(`profile.${label}`)}
-                    <input
-                      name={column}
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={100000}
-                      step={1}
-                      defaultValue={saved.nutrition?.[column] ?? ""}
-                      className={INPUT}
-                    />
-                  </label>
-                ))}
-              </div>
-            </Editor>
-          )}
+          </Link>
           {DIVIDER}
-          <button type="button" onClick={() => open("notes")} aria-expanded={editing === "notes"} className={`${ROW} h-[82px]`}>
+          <Link href={edit("notes")} className={`${ROW} h-[82px]`}>
             <RowContent
               icon={<RowIcon glyph={{ src: "notebook-pen.svg", width: 19, height: 21 }} />}
               title={t("profile.notes")}
-              value={saved.note || t("profile.notSet")}
+              value={note || t("profile.notSet")}
             />
-          </button>
-          {editing === "notes" && (
-            <Editor
-              busy={busy}
-              failed={failed}
-              onCancel={() => setEditing(null)}
-              onSubmit={(form) => {
-                const value = String(form.get("note")).trim();
-                save("users", { user_note: value || null }, { note: value });
-              }}
-            >
-              <textarea name="note" rows={4} maxLength={1000} defaultValue={saved.note} aria-label={t("profile.notes")} className={INPUT} />
-            </Editor>
-          )}
+          </Link>
         </section>
 
         <h2 className={`${heading} mt-[56px]`}>{t("profile.account")}</h2>

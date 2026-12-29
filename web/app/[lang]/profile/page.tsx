@@ -14,7 +14,7 @@ export default async function ProfilePage({ params }: PageProps<"/[lang]/profile
 
   const userId = await ensureUserId(supabase, user);
   const [profile, nutrition] = await Promise.all([
-    supabase.from("users").select("user_name, user_note").eq("user_id", userId).single(),
+    supabase.from("users").select("user_name, user_note, diet_style").eq("user_id", userId).single(),
     supabase
       .from("user_nutrition")
       .select("calories_kcal, protein_g, carbs_g, fat_g")
@@ -30,6 +30,7 @@ export default async function ProfilePage({ params }: PageProps<"/[lang]/profile
       email={user.email ?? ""}
       name={profile.data.user_name ?? ""}
       note={profile.data.user_note ?? ""}
+      diet={profile.data.diet_style}
       nutrition={nutrition.data}
     />
   );
