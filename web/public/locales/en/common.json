@@ -3,8 +3,8 @@
   "siteTitle": "Sample Site",
   "capture": {
     "home": {
-      "title": "Start scanning",
-      "description": "Let our AI analyze your meal for you. Upload an image or use your camera",
+      "title": "Start Scanning",
+      "description": "Let our AI analyze your meal for you.\nUpload an image or use your camera",
       "upload": "Upload",
       "camera": "Camera"
     },
@@ -172,11 +172,6 @@
     "profile": "My page"
   },
   "home": {
-    "myAllergies": {
-      "title": "My Allergies",
-      "edit": "Edit",
-      "notSet": "Not set"
-    },
     "devMode": {
       "title": "Developer mode",
       "description": "When on, photos aren't sent to the AI; scanning lists every dish in the database instead."
@@ -190,7 +185,9 @@
     "daysAgo_one": "{{count}} day ago",
     "daysAgo_other": "{{count}} days ago",
     "groupName": "{{name}} and more",
-    "multipleDishes": "Multiple dishes"
+    "multipleDishes": "Multiple dishes",
+    "safe": "Safe",
+    "allergen": "Allergen"
   },
   "foodPage": {
     "loading": "Loading dish information...",
@@ -291,7 +288,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "saveError": "Couldn't save. Please try again.",
-    "signOutError": "Couldn't sign out. Please try again."
+    "signOutError": "Couldn't sign out. Please try again.",
+    "signIn": "Sign in with Google",
+    "signInHint": "Sync across your devices"
   },
   "setup": {
     "next": "Next",

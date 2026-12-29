@@ -13,8 +13,12 @@ export default async function SetupPage({ params, searchParams }: PageProps<"/[l
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  // Guests set up after their first photo instead (capture flow).
-  if (!user) redirect(`/${lang}/login`);
+  if (!user) {
+    // Guests edit one setting at a time from the profile; their first-time
+    // setup runs after their first photo (capture flow). They have no name.
+    if (isSetupStep(step) && step !== "name") return <SetupScreen editStep={step} />;
+    redirect(`/${lang}/login`);
+  }
 
   const userId = await ensureUserId(supabase, user);
   const [profile, nutrition, allergies] = await Promise.all([

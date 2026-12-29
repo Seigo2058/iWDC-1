@@ -20,6 +20,9 @@ export interface RecentScanFood {
   descriptionTh: string | null;
   descriptionJp: string | null;
   imageUrl: string | null;
+  /** Allergen ids at scan time, for the home card's badge; null in history
+   *  saved before they were kept. */
+  allergens: string[] | null;
 }
 
 /** One scan: every dish its analysis found, saved together. */
@@ -106,6 +109,9 @@ function toRecentScanFood(raw: Record<string, unknown>): RecentScanFood | null {
     descriptionTh: saved ? (typeof raw.descriptionTh === "string" ? raw.descriptionTh : "") : null,
     descriptionJp: saved ? (typeof raw.descriptionJp === "string" ? raw.descriptionJp : "") : null,
     imageUrl: text(raw.imageUrl),
+    allergens: Array.isArray(raw.allergens)
+      ? raw.allergens.filter((item): item is string => typeof item === "string")
+      : null,
   };
 }
 
@@ -160,6 +166,7 @@ export function saveRecentScan(foods: FoodData[], scannedAt: string): void {
             nameJp: food.nameJp,
             ...descriptionFields(food),
             imageUrl: food.imageUrl,
+            allergens: food.allergens.en,
           },
         ],
   );

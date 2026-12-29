@@ -18,16 +18,24 @@ const LANGUAGE_LABELS: Record<Locale, string> = {
 };
 
 // Short code shown on the button and after each name in the menu, as in the
-// design — the country's (JP), not the language's (JA), matching the flag.
+// design (Figma: Home 1577:12814).
 const DISPLAY_CODES: Record<Locale, string> = {
   en: "EN",
-  ja: "JP",
+  ja: "JA",
   th: "TH",
 };
 
 /** "🌐 EN ▾" menu of the navigation bar (Figma: Navigation Bar). `pill` is
  *  the outlined button of "Navigation Bar-v2" (login and profile). */
-export function LanguageSwitcher({ pill = false }: { pill?: boolean }) {
+export function LanguageSwitcher({
+  pill = false,
+  underProfile = false,
+}: {
+  pill?: boolean;
+  /** Home: the menu reaches under the profile icon to the button's right and
+   *  overlaps the bar's edge (Figma: Home 1577:12814). */
+  underProfile?: boolean;
+}) {
   const t = useT();
   const lang = useLang();
   const pathname = usePathname();
@@ -97,7 +105,7 @@ export function LanguageSwitcher({ pill = false }: { pill?: boolean }) {
         <ul
           id={menuId}
           role="menu"
-          className="absolute right-0 top-[calc(50%+var(--site-header-height)/2+14px)] z-20 flex w-[170px] flex-col gap-[3px] rounded-[32px] bg-white px-[18px] py-[19.5px] font-brand shadow-[0_0_8px_rgba(0,0,0,0.32),0_1px_1px_rgba(0,0,0,0.05),0_4px_12px_rgba(0,0,0,0.03),0_12px_32px_rgba(0,0,0,0.02)]"
+          className={`absolute z-20 ${underProfile ? "right-[-42px] top-[calc(50%+var(--site-header-height)/2-10px)] md:right-[-61px]" : "right-0 top-[calc(50%+var(--site-header-height)/2+14px)]"} flex w-[170px] flex-col gap-[3px] rounded-[32px] bg-white px-[18px] py-[19.5px] font-brand shadow-[0_0_8px_rgba(0,0,0,0.32),0_1px_1px_rgba(0,0,0,0.05),0_4px_12px_rgba(0,0,0,0.03),0_12px_32px_rgba(0,0,0,0.02)]`}
         >
           {SUPPORTED_LOCALES.map((locale) => (
             <li key={locale} role="none">

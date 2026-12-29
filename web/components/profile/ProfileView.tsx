@@ -25,9 +25,8 @@ const NUTRITION_FIELDS = [
 ] as const;
 
 interface ProfileViewProps {
-  userId: number;
-  email: string;
-  name: string;
+  /** null for a guest, who has no name or account: they're offered sign-in. */
+  account: { userId: number; email: string; name: string } | null;
   note: string;
   diet: DietStyle | null;
   nutrition: Nutrition | null;
@@ -87,25 +86,26 @@ function RowContent({
 }
 
 /** Figma: "Profile" (1577:10650). */
-export function ProfileView({ userId, email, name, note, diet, nutrition }: ProfileViewProps) {
+export function ProfileView({ account, note, diet, nutrition }: ProfileViewProps) {
   const t = useT();
   const lang = useLang();
   const router = useRouter();
   const selection = useSyncExternalStore(subscribeAllergySelection, getStoredAllergySelectionSnapshot, () => null);
 
-  const [savedName, setSavedName] = useState(name);
+  const [savedName, setSavedName] = useState(account?.name ?? "");
   const [editingName, setEditingName] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
 
   const saveName = async (value: string) => {
+    if (!account) return;
     setBusy(true);
     setFailed(false);
     const { error } = await createClient()
       .from("users")
       .update({ user_name: value || null })
-      .eq("user_id", userId)
+      .eq("user_id", account.userId)
       .select("user_id")
       .single();
     setBusy(false);
@@ -159,52 +159,56 @@ export function ProfileView({ userId, email, name, note, diet, nutrition }: Prof
   return (
     <div className="flex flex-1 flex-col bg-[#f0f0f0] px-5 pb-14 pt-[43px] font-brand">
       <div className="mx-auto w-full max-w-[560px]">
-        <h1 className={heading}>{t("profile.profile")}</h1>
-        <section className={card}>
-          <div className="flex h-[92px] items-center gap-[17px] px-[31px]">
-            <RowIcon glyph={{ src: "user.svg", width: 24, height: 24 }} />
-            <p className="min-w-0 flex-1 truncate text-lg font-bold text-[#564334]">
-              {savedName || t("profile.noName")}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setFailed(false);
-                setEditingName((current) => !current);
-              }}
-              aria-label={t("profile.editName")}
-              aria-expanded={editingName}
-            >
-              <Image src="/images/auth/edit-circle.svg" alt="" width={30} height={30} />
-            </button>
-          </div>
-          {editingName && (
-            <form
-              onSubmit={(event: FormEvent<HTMLFormElement>) => {
-                event.preventDefault();
-                void saveName(String(new FormData(event.currentTarget).get("name")).trim());
-              }}
-              className="flex flex-col gap-3 px-[27px] pb-4"
-            >
-              <input name="name" defaultValue={savedName} maxLength={100} aria-label={t("profile.name")} className={INPUT} />
-              {failed && (
-                <p role="alert" className="text-sm text-[#c00000]">
-                  {t("profile.saveError")}
+        {account && (
+          <>
+            <h1 className={heading}>{t("profile.profile")}</h1>
+            <section className={card}>
+              <div className="flex h-[92px] items-center gap-[17px] px-[31px]">
+                <RowIcon glyph={{ src: "user.svg", width: 24, height: 24 }} />
+                <p className="min-w-0 flex-1 truncate text-lg font-bold text-[#564334]">
+                  {savedName || t("profile.noName")}
                 </p>
-              )}
-              <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setEditingName(false)} className="rounded-full px-4 py-2 text-sm font-bold text-[#564334]">
-                  {t("profile.cancel")}
-                </button>
-                <button type="submit" disabled={busy} className="rounded-full bg-[#ff8500] px-5 py-2 text-sm font-bold text-white disabled:opacity-60">
-                  {t("profile.save")}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFailed(false);
+                    setEditingName((current) => !current);
+                  }}
+                  aria-label={t("profile.editName")}
+                  aria-expanded={editingName}
+                >
+                  <Image src="/images/auth/edit-circle.svg" alt="" width={30} height={30} />
                 </button>
               </div>
-            </form>
-          )}
-        </section>
+              {editingName && (
+                <form
+                  onSubmit={(event: FormEvent<HTMLFormElement>) => {
+                    event.preventDefault();
+                    void saveName(String(new FormData(event.currentTarget).get("name")).trim());
+                  }}
+                  className="flex flex-col gap-3 px-[27px] pb-4"
+                >
+                  <input name="name" defaultValue={savedName} maxLength={100} aria-label={t("profile.name")} className={INPUT} />
+                  {failed && (
+                    <p role="alert" className="text-sm text-[#c00000]">
+                      {t("profile.saveError")}
+                    </p>
+                  )}
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => setEditingName(false)} className="rounded-full px-4 py-2 text-sm font-bold text-[#564334]">
+                      {t("profile.cancel")}
+                    </button>
+                    <button type="submit" disabled={busy} className="rounded-full bg-[#ff8500] px-5 py-2 text-sm font-bold text-white disabled:opacity-60">
+                      {t("profile.save")}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </section>
+          </>
+        )}
 
-        <h2 className={`${heading} mt-[55px]`}>{t("profile.safety")}</h2>
+        <h2 className={`${heading} ${account ? "mt-[55px]" : ""}`}>{t("profile.safety")}</h2>
         <section className={`${card} pb-[11px] pt-1`}>
           <Link href={edit("allergy")} className={`${ROW} h-[82px]`}>
             <RowContent
@@ -244,19 +248,31 @@ export function ProfileView({ userId, email, name, note, diet, nutrition }: Prof
         </section>
 
         <h2 className={`${heading} mt-[56px]`}>{t("profile.account")}</h2>
-        <section className={card}>
-          <div className={`${ROW} h-[81px]`}>
-            <RowContent
-              icon={<RowIcon glyph={{ src: "user-cog.svg", width: 21, height: 21 }} />}
-              title={t("profile.myAccount")}
-              value={email}
-            />
-          </div>
-          {DIVIDER}
-          <button type="button" onClick={signOut} className={`${ROW} h-[73px]`}>
-            <RowContent icon={<RowIcon circle="signout-circle.svg" />} title={t("profile.signOut")} danger />
-          </button>
-        </section>
+        {account ? (
+          <section className={card}>
+            <div className={`${ROW} h-[81px]`}>
+              <RowContent
+                icon={<RowIcon glyph={{ src: "user-cog.svg", width: 21, height: 21 }} />}
+                title={t("profile.myAccount")}
+                value={account.email}
+              />
+            </div>
+            {DIVIDER}
+            <button type="button" onClick={signOut} className={`${ROW} h-[73px]`}>
+              <RowContent icon={<RowIcon circle="signout-circle.svg" />} title={t("profile.signOut")} danger />
+            </button>
+          </section>
+        ) : (
+          <section className={card}>
+            <Link href={`/${lang}/login`} className={`${ROW} h-[81px]`}>
+              <RowContent
+                icon={<RowIcon glyph={{ src: "user-cog.svg", width: 21, height: 21 }} />}
+                title={t("profile.signIn")}
+                value={t("profile.signInHint")}
+              />
+            </Link>
+          </section>
+        )}
         {signOutFailed && (
           <p role="alert" className="mt-3 text-center text-sm text-[#c00000]">
             {t("profile.signOutError")}

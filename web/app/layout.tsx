@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Google_Sans } from "next/font/google";
+import { Geist, Geist_Mono, Google_Sans, Zen_Kaku_Gothic_New } from "next/font/google";
 import "./globals.css";
 
 // The Figma designs' typeface (ALLERQUAL home and navigation bar). The font
-// has no Japanese glyphs, so Japanese text falls back to the system font.
+// has no Japanese glyphs; Japanese text uses zenKaku below.
 const googleSans = Google_Sans({
   variable: "--font-google-sans",
   weight: ["400", "500", "600", "700"],
   subsets: ["latin", "thai"],
+});
+
+// Japanese text (globals.css lists it after the Latin fonts). Not preloaded:
+// the browser fetches only the Japanese slices a page actually uses.
+const zenKaku = Zen_Kaku_Gothic_New({
+  variable: "--font-zen-kaku",
+  weight: ["400", "500", "700"],
+  preload: false,
 });
 
 const geistSans = Geist({
@@ -29,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${googleSans.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${googleSans.variable} ${zenKaku.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

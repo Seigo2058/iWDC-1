@@ -1,16 +1,15 @@
-import { redirect } from "next/navigation";
-
+import { GuestProfile } from "@/components/profile/GuestProfile";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { ensureUserId } from "@/lib/auth/userRow";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function ProfilePage({ params }: PageProps<"/[lang]/profile">) {
-  const { lang } = await params;
+export default async function ProfilePage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(`/${lang}/login`);
+  // Guests' settings live on their device, so the browser reads them.
+  if (!user) return <GuestProfile />;
 
   const userId = await ensureUserId(supabase, user);
   const [profile, nutrition] = await Promise.all([
@@ -26,9 +25,7 @@ export default async function ProfilePage({ params }: PageProps<"/[lang]/profile
 
   return (
     <ProfileView
-      userId={userId}
-      email={user.email ?? ""}
-      name={profile.data.user_name ?? ""}
+      account={{ userId, email: user.email ?? "", name: profile.data.user_name ?? "" }}
       note={profile.data.user_note ?? ""}
       diet={profile.data.diet_style}
       nutrition={nutrition.data}
