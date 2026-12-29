@@ -1,6 +1,5 @@
 "use client";
 
-import { UtensilsCrossed } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
@@ -8,6 +7,11 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { DishPhoto } from "@/components/home/DishPhoto";
 import { MultiDishIllustration } from "@/components/home/MultiDishIllustration";
 import { useLang } from "@/components/i18n/I18nProvider";
+import { matchAllergens } from "@/lib/allergens/matchAllergens";
+import {
+  getStoredAllergySelectionSnapshot,
+  subscribeAllergySelection,
+} from "@/lib/allergens/storage";
 import { useT } from "@/lib/i18n/useT";
 import { formatScannedAt } from "@/lib/recentScans/formatScannedAt";
 import {
@@ -15,12 +19,13 @@ import {
   getServerRecentScansSnapshot,
   recentScanFoodName,
   subscribeRecentScans,
+  type RecentScan,
 } from "@/lib/recentScans/storage";
 
-// Figma: Home (phone) / MacBook Pro 16" (md, 768px, and up) "Recent Scans" cards.
+// Figma: Home 1577:12746 / 1577:12788; md (768px) and up scales the cards.
 const CARD_CLASS =
-  "flex w-60 shrink-0 snap-start flex-col gap-3.5 rounded-3xl border border-white/50 bg-white/70 p-[15px] pb-[18px] shadow-[0_0_20px_rgba(0,0,0,0.08)] backdrop-blur-[6px] md:w-[442px] md:gap-4 md:rounded-[44px] md:border-[1.8px] md:px-[49.5px] md:pb-[33px] md:pt-6 md:shadow-[0_0_37px_rgba(0,0,0,0.08)] md:backdrop-blur-[11px]";
-const PHOTO_CLASS = "aspect-[209/122] w-full rounded-xl md:rounded-[22px]";
+  "flex w-[206px] shrink-0 snap-start flex-col rounded-3xl border border-white/50 bg-white/70 p-4 shadow-[0_0_20px_rgba(0,0,0,0.08)] backdrop-blur-[6px] md:w-[320px] md:rounded-[32px] md:p-6";
+const PHOTO_CLASS = "aspect-[173/110] w-full rounded-xl md:rounded-[18px]";
 
 /** Home screen history of scans, newest on the left (recent-scans.md 4).
  *  A single-dish scan shows that dish; a multi-dish scan shows a dedicated
@@ -35,36 +40,42 @@ export function RecentScans() {
     getServerRecentScansSnapshot,
   );
 
+  const selection = useSyncExternalStore(
+    subscribeAllergySelection,
+    getStoredAllergySelectionSnapshot,
+    () => null,
+  );
+
   // Relative days ("today", "2 days ago") are computed per render of the
   // home screen, which only happens on the client once `scans` is known.
   const now = new Date();
 
   return (
-    <section className="flex flex-col gap-4 md:gap-[42px]">
-      <h2 className="flex items-center gap-1.5 px-gutter text-[22px] text-[#564334] md:gap-[5px] md:text-[26px] md:font-medium">
-        <Image src="/images/icons/clock-sm.svg" alt="" width={24} height={24} className="size-6 md:hidden" />
-        <Image src="/images/icons/clock-lg.svg" alt="" width={44} height={44} className="hidden size-11 md:block" />
+    <section className="flex flex-col gap-[13px] md:gap-8">
+      <h2 className="flex items-center gap-2 px-gutter text-lg font-bold text-[#564334] md:text-[26px]">
+        <span className="relative flex size-10 shrink-0 items-center justify-center">
+          <Image src="/images/home/clock-circle.svg" alt="" width={40} height={40} className="absolute inset-0" />
+          <Image src="/images/icons/clock-sm.svg" alt="" width={24} height={24} className="relative" />
+        </span>
         {t("recentScans.heading")}
       </h2>
 
-      <ScrollRow>
-        {scans === null ? (
-          // Before hydration Local Storage is unknown; a neutral placeholder
-          // avoids flashing the empty state for users who have history.
-          <li className={CARD_CLASS} aria-hidden="true">
-            <div className={`${PHOTO_CLASS} animate-pulse bg-black/[.06]`} />
-            <div className="h-[46px] md:h-[51px]" />
-          </li>
-        ) : scans.length === 0 ? (
-          <li className={CARD_CLASS}>
-            <div
-              className={`${PHOTO_CLASS} flex items-center justify-center border-2 border-dashed border-black/[.12]`}
-            >
-              <UtensilsCrossed aria-hidden="true" size={32} className="text-[#c7c7c7]" />
-            </div>
-            <p className="text-sm text-[#564334] md:text-base">{t("recentScans.empty")}</p>
-          </li>
-        ) : (
+      {scans !== null && scans.length === 0 ? (
+        <div className="px-gutter pb-8 md:pb-24">
+          <p className="flex h-[212px] items-center justify-center rounded-3xl bg-[#e2e2e2] px-4 text-center font-medium text-[#6a6a6a] md:h-[280px] md:text-xl">
+            {t("recentScans.empty")}
+          </p>
+        </div>
+      ) : (
+        <ScrollRow>
+          {scans === null ? (
+            // Before hydration Local Storage is unknown; a neutral placeholder
+            // avoids flashing the empty state for users who have history.
+            <li className={CARD_CLASS} aria-hidden="true">
+              <div className={`${PHOTO_CLASS} animate-pulse bg-black/[.06]`} />
+              <div className="h-[60px]" />
+            </li>
+          ) : (
           scans.map((scan) => {
             const [first] = scan.foods;
             const isGroup = scan.foods.length > 1;
@@ -89,13 +100,16 @@ export function RecentScans() {
                   ) : (
                     <DishPhoto src={first.imageUrl} className={PHOTO_CLASS} />
                   )}
-                  <span className="flex flex-col gap-1.5 px-0.5 md:gap-0 md:px-0">
-                    <span className="line-clamp-2 text-lg font-medium leading-[19.6px] tracking-[0.28px] text-[#422f11] md:text-xl md:leading-[25px] md:tracking-[0.52px] md:text-[#564334]">
-                      {isGroup
-                        ? t("recentScans.groupName", { name: firstName })
-                        : firstName}
+                  <span className="mt-3 flex flex-col gap-0.5">
+                    <span className="flex min-h-[29px] items-center justify-between gap-2">
+                      <span className="line-clamp-2 min-w-0 text-lg font-bold leading-[19.6px] tracking-[0.28px] text-[#564334] md:text-xl md:leading-[25px]">
+                        {isGroup
+                          ? t("recentScans.groupName", { name: firstName })
+                          : firstName}
+                      </span>
+                      <SafetyBadge scan={scan} selection={selection} />
                     </span>
-                    <span className="text-sm text-[#564334] md:text-base md:leading-[26px]">
+                    <span className="text-sm leading-5 text-[#6a6a6a] md:text-base">
                       {formatScannedAt(scan.scannedAt, lang, t, now)}
                     </span>
                   </span>
@@ -103,9 +117,32 @@ export function RecentScans() {
               </li>
             );
           })
-        )}
-      </ScrollRow>
+          )}
+        </ScrollRow>
+      )}
     </section>
+  );
+}
+
+/** "Safe" or "Allergen" on a card, from the dishes' allergens at scan time
+ *  against the selection now. Nothing is shown when that can't be judged: no
+ *  allergies set, or a dish without allergen data — never "Safe" by default. */
+function SafetyBadge({ scan, selection }: { scan: RecentScan; selection: string[] | null }) {
+  const t = useT();
+  if (!selection?.length) return null;
+  const matched = scan.foods.some(
+    (food) => matchAllergens(food.allergens ?? [], selection).length > 0,
+  );
+  if (!matched && !scan.foods.every((food) => food.allergens?.length)) return null;
+
+  return (
+    <span
+      className={`flex h-[29px] min-w-[66px] shrink-0 items-center justify-center rounded-full px-2 text-xs font-bold ${
+        matched ? "bg-[#fdf0f0] text-[#c82323]" : "bg-[#f4fcf2] text-[#009028]"
+      }`}
+    >
+      {t(matched ? "recentScans.allergen" : "recentScans.safe")}
+    </span>
   );
 }
 
@@ -153,7 +190,7 @@ function ScrollRow({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4 pb-8 md:gap-12 md:pb-24">
+    <div className="flex flex-col gap-[38px] pb-6 md:gap-12 md:pb-24">
       <ul
         ref={listRef}
         // py-5/-my-5: room for the card shadows, which overflow-x would
@@ -165,9 +202,9 @@ function ScrollRow({ children }: { children: ReactNode }) {
       <div
         ref={trackRef}
         aria-hidden="true"
-        className="invisible h-[5px] w-[69px] self-center overflow-hidden rounded-full bg-[#c7c7c7] md:h-3 md:w-[408px]"
+        className="invisible h-[5px] w-[69px] self-center overflow-hidden rounded-full bg-[#6a6a6a33] md:h-3 md:w-[408px]"
       >
-        <div ref={thumbRef} className="h-full rounded-full bg-[#919191]" />
+        <div ref={thumbRef} className="h-full rounded-full bg-[#6a6a6acc]" />
       </div>
     </div>
   );

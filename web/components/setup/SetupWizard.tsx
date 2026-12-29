@@ -42,8 +42,8 @@ export function SetupWizard({ steps, account, editing = false, onFinish, onExit 
   const [failed, setFailed] = useState(false);
   // An empty account value falls back to what was chosen here as a guest.
   const [values, setValues] = useState(() => {
-    // Not when editing, so a value cleared in the account stays cleared.
-    const local: Settings = editing ? {} : getGuestSettings();
+    // Not when editing an account, so a value cleared there stays cleared.
+    const local: Settings = editing && account ? {} : getGuestSettings();
     return {
       name: account?.name || local.name || "",
       note: account?.note || local.note || "",
@@ -90,9 +90,11 @@ export function SetupWizard({ steps, account, editing = false, onFinish, onExit 
   };
 
   // Without the account's values (the capture flow), an empty field is not an
-  // instruction to erase what a signed-in user saved before.
+  // instruction to erase what a signed-in user saved before. A guest editing
+  // does see their saved values, so clearing one there counts.
   const unknownAndEmpty =
     !account &&
+    !editing &&
     ((step === "diet" && values.diet === null) || (step === "notes" && !values.note.trim()));
 
   const patch: Settings = unknownAndEmpty

@@ -10,8 +10,12 @@ import { loadImageFile } from "@/lib/capture/loadImageFile";
 import { useT } from "@/lib/i18n/useT";
 import { useCaptureStore } from "@/lib/store/useCaptureStore";
 
-/** "Start scanning" hero of the home screen (Figma: Home / MacBook Pro 16"
- *  - 1). Phones stack the illustration over the text; from md (768px) the
+// Narrow phones get less padding so the longer Japanese labels still fit.
+const BUTTON =
+  "flex h-[60px] items-center justify-center gap-2 whitespace-nowrap rounded-full text-lg font-bold tracking-[-0.02em] transition [@media(width<=391px)]:text-sm";
+
+/** "Start scanning" hero of the home screen (Figma: Home 1577:12746). Phones
+ *  stack the illustration over the centered text; from md (768px) the
  *  illustration sits left of the text. Upload and Camera are side by side
  *  on both. Camera opens the in-page camera; Upload picks an
  *  existing photo and goes straight to the photo check. */
@@ -21,12 +25,6 @@ export function StartScanningCard() {
   const router = useRouter();
   const reset = useCaptureStore((state) => state.reset);
   const setRawImage = useCaptureStore((state) => state.setRawImage);
-
-  // The Japanese labels (アップロード) run wider than the others, and on the
-  // narrowest phones would squeeze the Camera button, so they drop from 16px
-  // to 14px there.
-  const buttonTextSize =
-    lang === "ja" ? "text-base [@media(width<=391px)]:text-sm" : "text-base";
 
   const inputRef = useRef<HTMLInputElement>(null);
   const [isConverting, setIsConverting] = useState(false);
@@ -64,69 +62,67 @@ export function StartScanningCard() {
   };
 
   return (
-    <section className="flex flex-col gap-5 rounded-[32px] bg-white p-4 pb-5 shadow-[0_0_20px_rgba(0,0,0,0.08)] md:flex-row md:items-center md:gap-[11.2%] md:rounded-[40px] md:py-12 md:pl-[39px] md:pr-[6.7%] md:shadow-[0_0_16px_rgba(0,0,0,0.24)]">
+    <section className="rounded-[32px] bg-white p-4 pb-[17px] shadow-[0_0_20px_rgba(0,0,0,0.08)] md:flex md:items-center md:gap-[6%] md:rounded-[40px] md:p-10">
       <Image
-        src="/images/home/start-scanning.png"
+        src="/images/home/start-scanning-v2.png"
         alt=""
-        width={1404}
-        height={1260}
+        width={1344}
+        height={756}
         preload
-        sizes="(min-width: 48rem) min(424px, 30vw), (min-width: 33rem) 496px, calc(100vw - 80px)"
-        className="aspect-[318/305] w-full rounded-2xl object-cover md:aspect-[424/362] md:w-[38%] md:max-w-[424px] md:shrink-0 md:rounded-[48px]"
+        sizes="(min-width: 48rem) 40vw, (min-width: 33rem) 496px, calc(100vw - 80px)"
+        className="aspect-[319/134] w-full rounded-2xl object-cover md:aspect-video md:w-1/2 md:shrink-0 md:rounded-[32px]"
       />
 
-      <div className="flex min-w-0 flex-col gap-5 px-3 md:max-w-[708px] md:flex-1 md:gap-[49px] md:px-0">
-        <div className="flex flex-col gap-1.5 md:gap-[15px] md:pl-2.5">
-          <h1 className="text-2xl text-[#422f11] md:text-5xl md:font-medium">
+      <div className="flex min-w-0 flex-col md:flex-1">
+        <div className="mt-[22px] flex flex-col gap-1.5 text-center md:mt-0 md:gap-4 md:text-left">
+          <h1 className="text-[28px] font-bold text-[#564334] md:text-5xl">
             {t("capture.home.title")}
           </h1>
-          <p className="text-sm text-[#564334] md:text-xl md:leading-[30px]">
+          <p className="whitespace-pre-line text-sm leading-5 text-[#6a6a6a] md:text-xl md:leading-[30px]">
             {t("capture.home.description")}
           </p>
         </div>
 
-        <div className="flex flex-col gap-2">
-          {/* Camera comes first in the DOM (the primary action); it is shown
-              to the right of Upload. */}
-          <div className="flex flex-row-reverse gap-1.5">
-            <button
-              type="button"
-              onClick={openCamera}
-              className={`flex h-[61px] min-w-0 flex-1 items-center justify-center gap-2.5 rounded-full bg-[#ff8500] px-4 ${buttonTextSize} text-white transition-opacity hover:opacity-90 md:h-[101px] md:shrink md:basis-[411px] md:gap-2 md:text-xl md:font-medium md:tracking-[-0.4px]`}
-            >
-              <Image src="/images/icons/camera-sm.svg" alt="" width={28} height={28} className="size-7 shrink-0" />
-              {t("capture.home.camera")}
-            </button>
+        {/* Camera comes first in the DOM (the primary action); it is shown
+            to the right of Upload. */}
+        <div className="mt-[23px] flex flex-row-reverse justify-between gap-2 md:mt-10 md:justify-end md:gap-4">
+          <button
+            type="button"
+            onClick={openCamera}
+            className={`${BUTTON} min-w-0 flex-1 bg-[#ff8500] px-4 text-white hover:opacity-90 md:flex-none md:px-10`}
+          >
+            <Image src="/images/home/camera.svg" alt="" width={24} height={24} className="shrink-0" />
+            {t("capture.home.camera")}
+          </button>
 
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              disabled={isConverting}
-              className={`flex h-[61px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#564334] px-4 ${buttonTextSize} text-[#422f11] transition-colors hover:bg-[#f0f0f0] disabled:opacity-50 md:h-[102px] md:min-w-0 md:shrink md:basis-[291px] md:text-xl md:font-medium md:tracking-[-0.4px] md:text-[#564334]`}
-            >
-              <Image src="/images/icons/gallery-add-sm.svg" alt="" width={26} height={26} className="size-[26px] shrink-0" />
-              {t("capture.home.upload")}
-            </button>
-          </div>
-
-          {isConverting && (
-            <p className="text-center text-sm text-[#564334] md:text-lg">
-              <ProgressText text={t("capture.capturing.converting")} />
-            </p>
-          )}
-          {errorMessage && (
-            <p role="alert" className="text-center text-sm text-red-600 md:text-lg">
-              {errorMessage}
-            </p>
-          )}
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={isConverting}
+            className={`${BUTTON} min-w-[134px] shrink-0 border border-[#56433480] bg-white px-5 text-[#564334] hover:bg-[#f0f0f0] disabled:opacity-50 [@media(width<=391px)]:min-w-0 [@media(width<=391px)]:px-4`}
+          >
+            <Image src="/images/home/gallery-add.svg" alt="" width={24} height={24} className="shrink-0" />
+            {t("capture.home.upload")}
+          </button>
         </div>
+
+        {isConverting && (
+          <p className="mt-2 text-center text-sm text-[#564334] md:text-lg">
+            <ProgressText text={t("capture.capturing.converting")} />
+          </p>
+        )}
+        {errorMessage && (
+          <p role="alert" className="mt-2 text-center text-sm text-red-600 md:text-lg">
+            {errorMessage}
+          </p>
+        )}
       </div>
     </section>
   );

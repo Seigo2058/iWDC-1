@@ -4,7 +4,7 @@
   "capture": {
     "home": {
       "title": "スキャンを始める",
-      "description": "AIが料理を分析します。画像をアップロードするか、カメラで撮影してください",
+      "description": "AIが料理を分析します。\n画像のアップロードかカメラで撮影を",
       "upload": "アップロード",
       "camera": "カメラ"
     },
@@ -172,11 +172,6 @@
     "profile": "マイページ"
   },
   "home": {
-    "myAllergies": {
-      "title": "マイアレルギー",
-      "edit": "編集",
-      "notSet": "未設定"
-    },
     "devMode": {
       "title": "開発者モード",
       "description": "ONにすると、撮影した画像をAIに送らず、データベースの全料理を一覧表示します。"
@@ -189,7 +184,9 @@
     "yesterday": "昨日",
     "daysAgo_other": "{{count}}日前",
     "groupName": "{{name}}など",
-    "multipleDishes": "複数の料理"
+    "multipleDishes": "複数の料理",
+    "safe": "安全",
+    "allergen": "アレルゲン"
   },
   "foodPage": {
     "loading": "料理情報を読み込んでいます...",
@@ -290,7 +287,9 @@
     "save": "保存",
     "cancel": "キャンセル",
     "saveError": "保存できませんでした。もう一度お試しください。",
-    "signOutError": "ログアウトできませんでした。もう一度お試しください。"
+    "signOutError": "ログアウトできませんでした。もう一度お試しください。",
+    "signIn": "Googleでログイン",
+    "signInHint": "設定をアカウントに保存できます"
   },
   "setup": {
     "next": "次へ",

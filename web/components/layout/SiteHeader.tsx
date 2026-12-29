@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 
 import { useLang } from "@/components/i18n/I18nProvider";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { isErrorScreenShown, subscribeErrorScreen } from "@/lib/errorScreen";
 import { useT } from "@/lib/i18n/useT";
 import { useCaptureStore } from "@/lib/store/useCaptureStore";
 
@@ -19,19 +21,24 @@ export function SiteHeader() {
   const lang = useLang();
   const pathname = usePathname();
   const step = useCaptureStore((state) => state.step);
+  const isError = useSyncExternalStore(subscribeErrorScreen, isErrorScreenShown, () => false);
 
-  // Login, profile and the setup screens use the newer "Navigation Bar-v2"
+  // Home, login, profile, the setup and error screens use the newer "Navigation Bar-v2"
   // design: one combined mark on the left, buttons on the right.
   const isLogin = pathname === `/${lang}/login`;
+  const isHome = pathname === `/${lang}`;
+  // Home and errors keep the bar as wide as their content on PC.
+  const isWide = isHome || isError;
   const usesNewBar =
+    isWide ||
     isLogin ||
     pathname === `/${lang}/profile` ||
     pathname === `/${lang}/setup` ||
     (pathname === `/${lang}/capture` && step === "allergy");
   if (usesNewBar) {
     return (
-      <header className="sticky top-0 z-30 bg-[#ff8500] px-[21px]">
-        <div className="relative mx-auto flex h-(--site-header-height) max-w-[560px] items-center justify-between">
+      <header className={`sticky top-0 z-30 bg-[#ff8500] ${isWide ? "px-[21px] md:px-[10%]" : "px-[21px]"}`}>
+        <div className={`relative mx-auto flex h-(--site-header-height) items-center justify-between ${isWide ? "max-w-[560px] md:max-w-none" : "max-w-[560px]"}`}>
           <Link href={`/${lang}`} aria-label={t("nav.home")} className="shrink-0">
             <Image
               src="/images/auth/combination-mark.png"
@@ -39,19 +46,19 @@ export function SiteHeader() {
               width={1412}
               height={312}
               preload
-              sizes="136px"
-              className="h-[30px] w-[136px] object-cover"
+              sizes={isWide ? "(min-width: 48rem) 272px, 136px" : "136px"}
+              className={`h-[30px] w-[136px] object-cover ${isWide ? "md:h-[60px] md:w-[272px]" : ""}`}
             />
           </Link>
           <div className="flex items-center gap-[13px]">
-            <LanguageSwitcher pill />
+            <LanguageSwitcher pill underProfile={isWide} />
             {!isLogin && (
               <Link
                 href={`/${lang}/profile`}
                 aria-label={t("nav.profile")}
                 aria-current={pathname === `/${lang}/profile` ? "page" : undefined}
               >
-                <Image src="/images/auth/nav-user.svg" alt="" width={32} height={32} />
+                <Image src="/images/auth/nav-user.svg" alt="" width={32} height={32} className={isWide ? "md:size-12" : ""} />
               </Link>
             )}
           </div>

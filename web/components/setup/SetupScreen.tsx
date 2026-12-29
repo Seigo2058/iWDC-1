@@ -12,8 +12,8 @@ import { createClient } from "@/lib/supabase/client";
 const subscribe = () => () => {};
 
 /** /[lang]/setup: first-time setup, or with `editStep` one setting opened
- *  from the profile. */
-export function SetupScreen({ account, editStep }: { account: AccountSettings; editStep: SetupStep | null }) {
+ *  from the profile. `account` is omitted for guests. */
+export function SetupScreen({ account, editStep }: { account?: AccountSettings; editStep: SetupStep | null }) {
   const lang = useLang();
   const router = useRouter();
   // The wizard reads Local Storage, so render it in the browser only.
