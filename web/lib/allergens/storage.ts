@@ -1,5 +1,13 @@
-/** Local Storage only — never sent to the server (allergy-selection.md 1, 3.3). */
+/** Local Storage is what the screens read (allergy-selection.md 1, 3.3). For
+ *  signed-in users it is mirrored to the database; guests stay local only. */
 const STORAGE_KEY = "allergySelection";
+// Signed-in users only: whose selection this is, and whether it still has to
+// be copied to the database (components/auth/AuthSync.tsx).
+const OWNER_KEY = "allergySelectionOwner";
+const PENDING_KEY = "allergySelectionPending";
+// `storage` only fires in other tabs; these notify the current one.
+const CHANGE_EVENT = "allergyselection-change";
+export const ALLERGY_SAVED_EVENT = "allergyselection-saved";
 
 const EMPTY_SELECTION: string[] = [];
 
@@ -31,6 +39,39 @@ export function getStoredAllergySelection(): string[] {
 export function saveAllergySelection(ids: string[]): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+  window.localStorage.setItem(PENDING_KEY, "1");
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  window.dispatchEvent(new Event(ALLERGY_SAVED_EVENT));
+}
+
+/** Writes the database's copy into Local Storage (not a user edit). */
+export function replaceStoredAllergySelection(ids: string[]): void {
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+  window.localStorage.removeItem(PENDING_KEY);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export function clearStoredAllergySelection(): void {
+  for (const key of [STORAGE_KEY, OWNER_KEY, PENDING_KEY]) {
+    window.localStorage.removeItem(key);
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export function getAllergySelectionOwner(): string | null {
+  return window.localStorage.getItem(OWNER_KEY);
+}
+
+export function setAllergySelectionOwner(authUserId: string): void {
+  window.localStorage.setItem(OWNER_KEY, authUserId);
+}
+
+export function isAllergySelectionPending(): boolean {
+  return window.localStorage.getItem(PENDING_KEY) !== null;
+}
+
+export function markAllergySelectionSynced(): void {
+  window.localStorage.removeItem(PENDING_KEY);
 }
 
 let cachedRaw: string | null | undefined;
@@ -52,12 +93,13 @@ export function getServerAllergySelectionSnapshot(): string[] {
   return EMPTY_SELECTION;
 }
 
-/** `storage` only fires for changes made in other tabs/windows, which is
- *  enough to satisfy `useSyncExternalStore`'s subscribe contract for this
- *  page's one-time initial read. */
 export function subscribeAllergySelection(
   onStoreChange: () => void,
 ): () => void {
   window.addEventListener("storage", onStoreChange);
-  return () => window.removeEventListener("storage", onStoreChange);
+  window.addEventListener(CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(CHANGE_EVENT, onStoreChange);
+  };
 }

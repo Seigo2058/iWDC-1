@@ -25,8 +25,9 @@ const DISPLAY_CODES: Record<Locale, string> = {
   th: "TH",
 };
 
-/** "🌐 EN ▾" menu of the navigation bar (Figma: Navigation Bar). */
-export function LanguageSwitcher() {
+/** "🌐 EN ▾" menu of the navigation bar (Figma: Navigation Bar). `pill` is
+ *  the outlined button of "Navigation Bar-v2" (login and profile). */
+export function LanguageSwitcher({ pill = false }: { pill?: boolean }) {
   const t = useT();
   const lang = useLang();
   const pathname = usePathname();
@@ -71,10 +72,14 @@ export function LanguageSwitcher() {
         aria-controls={menuId}
         aria-label={`${t("nav.language")}: ${LANGUAGE_LABELS[lang]}`}
         onClick={() => setOpen((current) => !current)}
-        className="flex items-center gap-1 rounded-full py-2 font-brand text-base font-medium text-white md:gap-3 md:border-[1.5px] md:border-white md:px-2.5 md:text-2xl"
+        className={`flex items-center gap-1 rounded-full font-brand text-base font-medium text-white ${
+          pill
+            ? "h-[30px] border border-white bg-white/20 px-2.5"
+            : "py-2 md:gap-3 md:border-[1.5px] md:border-white md:px-2.5 md:text-2xl"
+        }`}
       >
-        <Image src="/images/icons/globe-sm.svg" alt="" width={14} height={14} className="size-3.5 md:hidden" />
-        <Image src="/images/icons/globe-lg.svg" alt="" width={26} height={26} className="hidden size-[26px] md:block" />
+        <Image src="/images/icons/globe-sm.svg" alt="" width={14} height={14} className={`size-3.5 ${pill ? "" : "md:hidden"}`} />
+        <Image src="/images/icons/globe-lg.svg" alt="" width={26} height={26} className={`hidden size-[26px] ${pill ? "" : "md:block"}`} />
         <span>{DISPLAY_CODES[lang]}</span>
         <Image
           src="/images/icons/caret.svg"

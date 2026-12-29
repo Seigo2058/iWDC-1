@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { AuthSync } from "@/components/auth/AuthSync";
 import { BackendWarmup } from "@/components/BackendWarmup";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -22,6 +23,7 @@ export default async function LangLayout({
   return (
     <I18nProvider lang={lang}>
       <BackendWarmup />
+      <AuthSync />
       {/* On every screen, as its own row so it never covers page content. */}
       <SiteHeader />
       {children}

@@ -36,10 +36,10 @@ export default function AllergiesPage() {
   return (
     <div className="flex flex-1 flex-col">
       <AllergySelectionForm
-        // Remounts once the real stored value replaces the empty server
-        // snapshot, so the form's internal selection state picks it up
+        // Remounts once the stored value replaces the empty server snapshot
+        // (or arrives from the database), so the form's internal selection state picks it up
         // (it only reads `initialSelected` on first mount).
-        key={initialSelected === getServerAllergySelectionSnapshot() ? "pending" : "ready"}
+        key={initialSelected.join(",")}
         initialSelected={initialSelected}
         onSave={handleSave}
         onBack={() => router.push(`/${lang}`)}

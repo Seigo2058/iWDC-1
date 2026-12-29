@@ -6,7 +6,7 @@ import "./globals.css";
 // has no Japanese glyphs, so Japanese text falls back to the system font.
 const googleSans = Google_Sans({
   variable: "--font-google-sans",
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin", "thai"],
 });
 

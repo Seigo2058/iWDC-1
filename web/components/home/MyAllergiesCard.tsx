@@ -58,8 +58,12 @@ export function MyAllergiesCard() {
     selection === null
       ? null
       : ALLERGEN_ITEMS.map((item) => item.id).filter(
-          (id) => selection.includes(id) && hasAllergenIcon(id),
+          (id) => selection.includes(id),
         );
+  // Items without an icon (the pungent spices) only count towards "+N".
+  const iconIds = ids?.filter(hasAllergenIcon) ?? [];
+  const phoneShown = Math.min(iconIds.length, PHONE_ICONS);
+  const pcShown = Math.min(iconIds.length, PC_ICONS);
 
   return (
     <section className="flex h-[78px] items-center justify-between gap-3 rounded-[33px] bg-white pl-[30px] pr-[16px] shadow-[0_0_20px_rgba(0,0,0,0.08)] md:h-[221px] md:rounded-[40px] md:pl-[61px] md:pr-[11px] md:shadow-[0_0_10px_rgba(0,0,0,0.08)]">
@@ -80,22 +84,22 @@ export function MyAllergiesCard() {
                   ids.map((id) => t(`allergies.items.${id}`)),
                 )}
               </span>
-              {ids.slice(0, PC_ICONS).map((id, index) => (
+              {iconIds.slice(0, PC_ICONS).map((id, index) => (
                 <AllergenIcon
                   key={id}
                   id={id}
                   className={`size-6 md:size-[46px] ${index >= PHONE_ICONS ? "hidden md:block" : ""}`}
                 />
               ))}
-              {ids.length > PHONE_ICONS && (
+              {ids.length > phoneShown && (
                 <CountBadge
-                  count={ids.length - PHONE_ICONS}
+                  count={ids.length - phoneShown}
                   className="flex md:hidden"
                 />
               )}
-              {ids.length > PC_ICONS && (
+              {ids.length > pcShown && (
                 <CountBadge
-                  count={ids.length - PC_ICONS}
+                  count={ids.length - pcShown}
                   className="hidden md:flex"
                 />
               )}

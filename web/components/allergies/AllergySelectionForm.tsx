@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import { AllergenCardIcon } from "@/components/allergies/AllergenIcon";
+import { AllergenGrid } from "@/components/allergies/AllergenGrid";
 import { FixedBottomBar } from "@/components/ui/FixedBottomBar";
-import { ALLERGEN_CATEGORIES, itemsByCategory } from "@/lib/allergens/allergenList";
+import { ALLERGEN_CATEGORIES } from "@/lib/allergens/allergenList";
 import { useT } from "@/lib/i18n/useT";
 
 interface AllergySelectionFormProps {
@@ -88,34 +88,7 @@ export function AllergySelectionForm({
             >
               {t(`allergies.categories.${category}`)}
             </h2>
-            <ul className="mt-2 grid grid-cols-2 gap-2 md:mt-[17px] md:gap-[13.7px]">
-              {itemsByCategory(category).map((item) => {
-                const isSelected = selected.has(item.id);
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => toggle(item.id)}
-                      aria-pressed={isSelected}
-                      className={`flex size-full flex-col items-center justify-center rounded-[20px] border px-2 py-[21px] transition-colors md:border-[1.7px] md:py-9 ${
-                        isSelected
-                          ? "border-[#c82323] bg-[#c82323] text-white"
-                          : "border-[rgba(86,67,52,0.16)] bg-white text-[#e98b00] hover:bg-[#fafafa]"
-                      }`}
-                    >
-                      <AllergenCardIcon id={item.id} className="-mb-px size-[49px] md:-mb-[1.7px] md:size-[84px]" />
-                      <span
-                        className={`text-center text-base leading-[19.6px] font-medium tracking-[0.28px] md:text-[27.3px] md:leading-[33.5px] ${
-                          isSelected ? "text-white" : "text-[#564334]"
-                        }`}
-                      >
-                        {t(`allergies.items.${item.id}`)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <AllergenGrid category={category} selected={selected} onToggle={toggle} />
           </section>
         ))}
       </div>
