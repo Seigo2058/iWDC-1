@@ -1,9 +1,16 @@
 import type { FoodData } from "@/lib/analyze/types";
 import type { Locale } from "@/lib/locales";
 
-/** Local Storage only — never sent to the server (recent-scans.md 1, 3.4). */
+/** The screens read the history from here. For signed-in users it is also kept
+ *  in the database (components/auth/AuthSync.tsx, recent-scans.md 3.5). */
 const STORAGE_KEY = "recentScans";
 const MAX_SCANS = 20;
+// The signed-in user the history belongs to, and the ids of the scans changed
+// or removed here that the database doesn't have yet.
+const OWNER_KEY = "recentScansOwner";
+const PENDING_KEY = "recentScansPending";
+/** Fired when the app changes the history, so it gets uploaded. */
+export const RECENT_SCANS_SAVED_EVENT = "recentscans-saved";
 // `storage` only fires in other tabs; this also notifies the current one.
 const CHANGE_EVENT = "recentscans-change";
 
@@ -72,7 +79,7 @@ function parse(raw: string | null): RecentScan[] {
   });
 }
 
-function toRecentScan(value: unknown): RecentScan | null {
+export function toRecentScan(value: unknown): RecentScan | null {
   const raw = asRecord(value);
   const scannedAt = typeof raw.scannedAt === "string" ? raw.scannedAt : null;
   if (!scannedAt || Number.isNaN(Date.parse(scannedAt))) return null;
@@ -137,8 +144,76 @@ function read(): RecentScan[] {
   return parse(window.localStorage.getItem(STORAGE_KEY));
 }
 
-function write(scans: RecentScan[]): void {
+function store(scans: RecentScan[]): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(scans));
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+/** A change made by the app: stored, and queued for the database. */
+function write(scans: RecentScan[]): void {
+  const before = new Map(read().map((scan) => [scan.id, JSON.stringify(scan)]));
+  const changed = scans
+    .filter((scan) => before.get(scan.id) !== JSON.stringify(scan))
+    .map((scan) => scan.id);
+  const kept = new Set(scans.map((scan) => scan.id));
+  const removed = [...before.keys()].filter((id) => !kept.has(id));
+  setPendingRecentScanIds([...new Set([...getPendingRecentScanIds(), ...changed, ...removed])]);
+  store(scans);
+  window.dispatchEvent(new Event(RECENT_SCANS_SAVED_EVENT));
+}
+
+/** Newest first, one entry per single dish, at most 20 (recent-scans.md 3.3).
+ *  Used to combine what different devices saved. */
+export function tidyRecentScans(scans: RecentScan[]): RecentScan[] {
+  const seen = new Set<number>();
+  return [...scans]
+    .sort((a, b) => Date.parse(b.scannedAt) - Date.parse(a.scannedAt))
+    .filter((scan) => {
+      if (scan.foods.length !== 1) return true;
+      const [{ foodId }] = scan.foods;
+      if (seen.has(foodId)) return false;
+      seen.add(foodId);
+      return true;
+    })
+    .slice(0, MAX_SCANS);
+}
+
+export function getStoredRecentScans(): RecentScan[] {
+  return read();
+}
+
+/** Puts the database's history here; nothing is queued for upload. */
+export function replaceStoredRecentScans(scans: RecentScan[]): void {
+  store(scans);
+}
+
+export function getPendingRecentScanIds(): string[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(PENDING_KEY) ?? "[]");
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function setPendingRecentScanIds(ids: string[]): void {
+  if (ids.length > 0) window.localStorage.setItem(PENDING_KEY, JSON.stringify(ids));
+  else window.localStorage.removeItem(PENDING_KEY);
+}
+
+export function getRecentScansOwner(): string | null {
+  return window.localStorage.getItem(OWNER_KEY);
+}
+
+export function setRecentScansOwner(authUserId: string): void {
+  window.localStorage.setItem(OWNER_KEY, authUserId);
+}
+
+/** Removes the history from this device only (sign-out, account change). */
+export function clearStoredRecentScans(): void {
+  for (const key of [STORAGE_KEY, OWNER_KEY, PENDING_KEY]) {
+    window.localStorage.removeItem(key);
+  }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 

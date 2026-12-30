@@ -29,6 +29,7 @@ const NUTRIENTS = [
 interface Rules {
   diet: DietStyle | null;
   nutrition: Nutrition | null;
+  guest: boolean;
   /** The account's allergies, for a device that has no copy of them yet. */
   allergies: string[] | null;
 }
@@ -40,7 +41,7 @@ async function loadRules(): Promise<Rules> {
   if (error) throw error;
   if (!data.session) {
     const guest = getGuestSettings();
-    return { diet: guest.diet ?? null, nutrition: guest.nutrition ?? null, allergies: null };
+    return { guest: true, diet: guest.diet ?? null, nutrition: guest.nutrition ?? null, allergies: null };
   }
 
   const userId = await ensureUserId(supabase, data.session.user);
@@ -55,11 +56,12 @@ async function loadRules(): Promise<Rules> {
   ]);
   if (profile.error) throw profile.error;
   if (nutrition.error) throw nutrition.error;
-  return { diet: profile.data.diet_style, nutrition: nutrition.data, allergies };
+  return { guest: false, diet: profile.data.diet_style, nutrition: nutrition.data, allergies };
 }
 
 /** The home screen's summary of the user's settings (Figma: Home 1595:12204,
- *  with blanks 1595:12542, nothing set 1595:12873). Edited from the profile. */
+ *  with blanks 1595:12542, nothing set 1595:12873). Edited from the profile;
+ *  a guest with nothing set starts the whole setup instead. */
 export function MyRulesCard() {
   const t = useT();
   const lang = useLang();
@@ -123,7 +125,7 @@ export function MyRulesCard() {
         </p>
       ) : isEmpty ? (
         <Link
-          href={profileHref}
+          href={rules.guest ? `/${lang}/setup` : profileHref}
           className="mt-[13px] flex min-h-[182px] flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-[#6a6a6a] bg-[#6a6a6a1a] py-6 text-center"
         >
           <span className="text-lg font-bold leading-5 text-[#564334]">{t("myRules.emptyTitle")}</span>

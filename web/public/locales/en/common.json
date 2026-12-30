@@ -285,7 +285,11 @@
     "saveError": "Couldn't save. Please try again.",
     "signOutError": "Couldn't sign out. Please try again.",
     "signIn": "Sign in with Google",
-    "signInHint": "Sync across your devices"
+    "signInHint": "Sync across your devices",
+    "deleteAccount": "Delete Account",
+    "deleteConfirm": "Delete your account? Your saved settings will be erased. This can't be undone.",
+    "deleteSubmit": "Delete",
+    "deleteError": "Couldn't delete your account. Please try again."
   },
   "setup": {
     "next": "Next",
