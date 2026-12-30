@@ -66,8 +66,9 @@ export function StepLayout({
           </div>
         )}
         {progress && (
-          // Always this tall, so headings line up with and without Skip.
-          <div className="flex h-[59px] items-center justify-end">
+          // As tall as the Skip button plus the padding, even without it, so
+          // headings line up.
+          <div className="flex min-h-[54px] items-center justify-end pt-4">
             {onSkip && (
               <button
                 type="button"
