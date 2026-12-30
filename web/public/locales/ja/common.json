@@ -122,11 +122,6 @@
     }
   },
   "allergies": {
-    "heading": "アレルギー・不耐症",
-    "description": "重要な安全アラートを受け取れます。",
-    "save": "保存",
-    "skip": "スキップ",
-    "back": "戻る",
     "categories": {
       "seafood": "魚介類",
       "meat": "肉類",
@@ -350,5 +345,17 @@
       "label": "メモ",
       "placeholder": "例: ナンプラーと出汁は避けたい"
     }
+  },
+  "myRules": {
+    "heading": "マイルール",
+    "edit": "編集",
+    "allergies": "アレルギー",
+    "religion": "宗教上の制限",
+    "diet": "食事スタイル",
+    "nutrition": "栄養の目安",
+    "emptyTitle": "ルールはまだ未設定です",
+    "emptyBody": "すぐにスキャンを始められます！\nアレルギー・食事スタイル・栄養の目安は\nいつでも追加できます。",
+    "setUp": "ルールを設定",
+    "loadError": "ルールを読み込めませんでした。ページを再読み込みしてください。"
   }
 }

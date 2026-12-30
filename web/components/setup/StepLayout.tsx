@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n/useT";
 
 /** Frame shared by the setup screens (Figma: "User" 1577:10592 and siblings):
- *  progress bar, optional Skip, heading, content, and Back / Next held at the
- *  bottom. */
+ *  progress bar, optional Skip, heading, content, and Back / Next after the
+ *  content, at the bottom of the screen when the content is short. */
 export function StepLayout({
   step,
   title,
@@ -40,7 +40,7 @@ export function StepLayout({
   const t = useT();
 
   return (
-    <div className="flex flex-1 flex-col bg-[#f0f0f0] px-[23px] pt-[35px] font-brand">
+    <div className={`flex flex-1 flex-col bg-[#f0f0f0] px-[23px] font-brand ${progress ? "pt-[35px]" : "pt-9"}`}>
       <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col">
         {progress && (
           <div
@@ -65,19 +65,21 @@ export function StepLayout({
             ))}
           </div>
         )}
-        {/* Always this tall, so headings line up with and without Skip. */}
-        <div className="flex h-[59px] items-center justify-end">
-          {onSkip && (
-            <button
-              type="button"
-              onClick={onSkip}
-              className="flex items-center gap-1 rounded-full border border-[#6a6a6a99] bg-white py-1.5 pl-4 pr-2.5 font-bold text-[#564334]"
-            >
-              {t("setup.skip")}
-              <Image src="/images/setup/skip-arrow.svg" alt="" width={14} height={14} className="-scale-x-100" />
-            </button>
-          )}
-        </div>
+        {progress && (
+          // Always this tall, so headings line up with and without Skip.
+          <div className="flex h-[59px] items-center justify-end">
+            {onSkip && (
+              <button
+                type="button"
+                onClick={onSkip}
+                className="flex items-center gap-1 rounded-full border border-[#6a6a6a99] bg-white py-1.5 pl-4 pr-2.5 font-bold text-[#564334]"
+              >
+                {t("setup.skip")}
+                <Image src="/images/setup/skip-arrow.svg" alt="" width={14} height={14} className="-scale-x-100" />
+              </button>
+            )}
+          </div>
+        )}
         <h1 id={`setup-${step}`} className="text-2xl font-bold text-[#422f11]">
           {title}
         </h1>
@@ -85,7 +87,7 @@ export function StepLayout({
 
         <div className="mt-[34px] flex-1">{children}</div>
 
-        <div className="sticky bottom-0 -mx-[23px] mt-6 bg-linear-to-t from-[#f0f0f0] from-70% to-[rgba(240,240,240,0)] px-[23px] pb-[45px] pt-6">
+        <div className="mt-6 pb-[45px] pt-6">
           {error && (
             <p role="alert" className="mb-2 text-center text-sm text-[#c00000]">
               {t("setup.saveError")}

@@ -80,6 +80,22 @@ export function AllergenCardIcon({ id, className = "" }: { id: string; className
   );
 }
 
+/** The same line glyph as AllergenIcon, drawn in the current text color (the
+ *  SVG is used as a mask). Size it with `className`. Decorative. */
+export function AllergenMaskIcon({ id, className = "" }: { id: string; className?: string }) {
+  const insets = GLYPH_INSETS[id];
+  if (!insets) return null;
+
+  const mask = `url(/images/allergens/${id}.svg) center / 100% 100% no-repeat`;
+  return (
+    <span aria-hidden="true" className={`relative block shrink-0 overflow-clip ${className}`}>
+      <span className="absolute" style={{ inset: insets.outer }}>
+        <span className="absolute bg-current" style={{ inset: insets.inner, mask, WebkitMask: mask }} />
+      </span>
+    </span>
+  );
+}
+
 /** Line icon for an allergen id (public/images/allergens/<id>.svg). The
  *  exported glyphs are white; the filter turns them into the design's
  *  #595959 gray. Size it with `className` (e.g. `size-6`). Decorative:
