@@ -1,39 +1,56 @@
 # ALLERQUAL
 
-<p align="center"><img src="https://raw.githubusercontent.com/Seigo2058/portfolio/main/src/assets/works/thumbs/allerqual-card.webp" alt="ALLERQUAL" width="640"></p>
+A web app for travellers with food allergies or religious dietary restrictions who cannot tell what is in a dish abroad. Point the camera at a menu or dish to check it.
 
-**https://iwdc-1-allerqual.vercel.app/**
+<p align="center">
+  <img src="docs/screenshots/allerqual-capture.jpg" alt="撮影画面" width="250">
+  <img src="docs/screenshots/allerqual-allergies.jpg" alt="アレルギー選択画面" width="250">
+  <img src="docs/screenshots/allerqual-detail.jpg" alt="料理詳細画面" width="250">
+</p>
 
 ## Table of Contents / สารบัญ / 目次
 
 - [English](#en)
   - [Overview](#en-0)
-  - [Background](#en-1)
-  - [Features](#en-2)
-  - [Tech stack](#en-3)
-  - [Architecture](#en-4)
-  - [Challenges and solutions](#en-5)
-  - [Timeline](#en-6)
-  - [Setup](#en-7)
+  - [Tech stack](#en-1)
+  - [Related documents](#en-2)
+  - [Environment setup](#en-3)
+  - [Development flow](#en-4)
 - [ภาษาไทย](#th)
   - [ภาพรวม](#th-0)
-  - [ที่มาและปัญหา](#th-1)
-  - [ฟีเจอร์หลัก](#th-2)
-  - [เทคโนโลยีที่ใช้](#th-3)
-  - [สถาปัตยกรรมระบบ](#th-4)
-  - [ปัญหาและการแก้ไข](#th-5)
-  - [ไทม์ไลน์](#th-6)
-  - [การติดตั้ง](#th-7)
+  - [เทคโนโลยีที่ใช้](#th-1)
+  - [เอกสารที่เกี่ยวข้อง](#th-2)
+  - [การตั้งค่าสภาพแวดล้อม](#th-3)
+  - [ขั้นตอนการพัฒนา](#th-4)
 - [日本語](#ja)
   - [概要](#ja-0)
-  - [制作背景・課題](#ja-1)
-  - [主な機能](#ja-2)
-  - [使用技術](#ja-3)
-  - [構成図と技術選定の理由](#ja-4)
-  - [課題と解決方法](#ja-5)
-  - [制作時期・更新履歴](#ja-6)
-  - [セットアップ](#ja-7)
-- [Developer reference](#dev)
+  - [使用技術](#ja-1)
+  - [関連ドキュメント](#ja-2)
+  - [環境構築手順](#ja-3)
+  - [開発フロー](#ja-4)
+- [Project details / รายละเอียดโครงการ / プロジェクト詳細](#details)
+  - [English](#d-en)
+    - [Overview and background](#d-en-0)
+    - [Tech stack and reasons](#d-en-1)
+    - [Diagrams](#d-en-2)
+    - [Challenges and solutions](#d-en-3)
+    - [Running locally](#d-en-4)
+    - [Future plans](#d-en-5)
+  - [ภาษาไทย](#d-th)
+    - [ภาพรวมและที่มา](#d-th-0)
+    - [เทคโนโลยีและเหตุผลที่เลือก](#d-th-1)
+    - [แผนภาพ](#d-th-2)
+    - [ปัญหาและการแก้ไข](#d-th-3)
+    - [การรันในเครื่อง](#d-th-4)
+    - [แผนในอนาคต](#d-th-5)
+  - [日本語](#d-ja)
+    - [概要・背景](#d-ja-0)
+    - [技術スタック・選定理由](#d-ja-1)
+    - [構成図](#d-ja-2)
+    - [工夫した点・苦労した点](#d-ja-3)
+    - [ローカル起動手順](#d-ja-4)
+    - [今後の展望](#d-ja-5)
+  - [ai with Docker](#docker)
 
 ---
 
@@ -41,52 +58,400 @@
 
 ## English
 
-ALLERQUAL is a web app that lets travellers with food allergies or religious dietary restrictions check foreign dishes with their camera. We built it in the International Collaboration between Rajamangala University of Technology Thanyaburi (RMUTT, Thailand) and Hokkaido Information University (Japan).
-
-Live site: https://iwdc-1-allerqual.vercel.app/
-
 <a id="en-0"></a>
 
 ### Overview
 
-| Item | Detail |
-| --- | --- |
-| Duration | 2 weeks |
-| Team | 2 designers, 1 engineer, 1 AI engineer |
-| My role | Planning, requirements definition, technology selection, coding |
+ALLERQUAL is a web app that helps travellers with food allergies or religious dietary restrictions check foreign dishes with their camera. It identifies the dish from a photo of a menu or meal and shows its ingredients and allergens. Available in English, Japanese and Thai.
+
+Live site: https://iwdc-1-allerqual.vercel.app/
 
 <a id="en-1"></a>
 
-### Background
+### Tech stack
 
-The theme was tourism. When students from Thailand visited our university, the cafeteria menu showed only Japanese text and sample photos, so we had to explain the ingredients to them. That made us realise that abroad, a dish name or photo often does not tell you what is in it. We used the Design Thinking process (empathize, define, ideate, design, prototype) to shape the app.
+#### Backend
+
+- Python 3.12, FastAPI 0.162
+- SQLAlchemy 2.1, Supabase (PostgreSQL), ChromaDB 1.5
+- Gemini API (google-genai 2.34)
+
+#### Frontend
+
+- Next.js 16.3, React 19.2, TypeScript 5.9
+- Tailwind CSS 4.3
+
+#### Development tools
+
+- Git / GitHub, ESLint, Docker
+- Figma, Illustrator
+- Vercel, Render
 
 <a id="en-2"></a>
 
-### Features
+### Related documents
 
-- **Capture:** photograph a menu or sign written in the local language with the in-app camera
-- **Allergy selection:** choose the ingredients you cannot eat because of allergies or religion
-- **Dish details:** the dish name is identified from the image, and you can read its details
-- **Languages:** English, Japanese and Thai
+- [Google OAuth setup](docs/google-oauth-setup.md) (Japanese)
+- [Authentication requirements](docs/requirements-auth.md) (Japanese)
+- [Personal settings requirements](docs/requirements-settings.md) (Japanese)
+- API reference (Swagger UI, while the AI server is running): http://localhost:8000/docs
 
 <a id="en-3"></a>
 
-### Tech stack
+### Environment setup
 
-| Item | Detail |
-| --- | --- |
-| App | TypeScript, React, Next.js, Tailwind CSS |
-| AI | Python, FastAPI, Gemini API |
-| Database | Supabase, ChromaDB |
-| Infrastructure | Vercel, Render |
-| Design | Figma, Illustrator |
+#### Prerequisites
+
+- Node.js 20.9 or later, npm
+- Python 3.12 or later
+- Git (Docker is optional)
+- A Supabase project with the dish data
+
+#### Local setup
+
+1. Clone the repository
+
+   ```bash
+   git clone https://github.com/Seigo2058/iWDC-1.git
+   cd iWDC-1
+   ```
+
+2. Create the environment files
+
+   ```
+   # web/.env.local
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   AI_API_ORIGIN=http://localhost:8000
+
+   # ai/.env
+   DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME
+   GEMINI_API_KEY=
+   ```
+
+3. Start the AI server
+
+   ```bash
+   cd ai
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   uvicorn app.main:app --reload
+   ```
+
+4. Start the web app (in another terminal)
+
+   ```bash
+   cd web
+   npm install
+   npm run dev
+   ```
+
+5. Check that it works: open http://localhost:3000, and http://localhost:8000/ should return `API is running`
 
 <a id="en-4"></a>
 
-### Architecture
+### Development flow
 
-We needed content that changes with user information, a database for dish data, and a language that is easy to build a web app with in a short time. We chose Next.js, which I had used before; Supabase, which makes PostgreSQL easy to set up; and Vercel, which works well with Next.js.
+#### Branch strategy
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | Production branch |
+| `dev/xxx`, `feat/xxx` | New features |
+| `fix/xxx` | Bug fixes |
+| `backend/xxx` | Backend work |
+
+#### Development cycle
+
+1. Create a working branch from `main`
+2. Implement and check locally
+3. Run `npm run lint` in `web/`
+4. Open a pull request
+5. Merge into `main`
+
+---
+
+<a id="th"></a>
+
+## ภาษาไทย
+
+<a id="th-0"></a>
+
+### ภาพรวม
+
+ALLERQUAL เป็นเว็บแอปที่ช่วยให้นักท่องเที่ยวที่แพ้อาหารหรือมีข้อจำกัดด้านอาหารตามหลักศาสนา ตรวจสอบอาหารต่างประเทศได้ด้วยกล้อง แอปจะระบุชื่ออาหารจากภาพเมนูหรืออาหาร แล้วแสดงส่วนผสมและสารก่อภูมิแพ้ รองรับภาษาอังกฤษ ญี่ปุ่น และไทย
+
+เว็บไซต์: https://iwdc-1-allerqual.vercel.app/
+
+<a id="th-1"></a>
+
+### เทคโนโลยีที่ใช้
+
+#### แบ็กเอนด์
+
+- Python 3.12, FastAPI 0.162
+- SQLAlchemy 2.1, Supabase (PostgreSQL), ChromaDB 1.5
+- Gemini API (google-genai 2.34)
+
+#### ฟรอนต์เอนด์
+
+- Next.js 16.3, React 19.2, TypeScript 5.9
+- Tailwind CSS 4.3
+
+#### เครื่องมือพัฒนา
+
+- Git / GitHub, ESLint, Docker
+- Figma, Illustrator
+- Vercel, Render
+
+<a id="th-2"></a>
+
+### เอกสารที่เกี่ยวข้อง
+
+- [การตั้งค่า Google OAuth](docs/google-oauth-setup.md) (ภาษาญี่ปุ่น)
+- [ข้อกำหนดระบบยืนยันตัวตน](docs/requirements-auth.md) (ภาษาญี่ปุ่น)
+- [ข้อกำหนดการตั้งค่าส่วนบุคคล](docs/requirements-settings.md) (ภาษาญี่ปุ่น)
+- เอกสาร API (Swagger UI ขณะรันเซิร์ฟเวอร์ AI): http://localhost:8000/docs
+
+<a id="th-3"></a>
+
+### การตั้งค่าสภาพแวดล้อม
+
+#### สิ่งที่ต้องมี
+
+- Node.js 20.9 ขึ้นไป, npm
+- Python 3.12 ขึ้นไป
+- Git (Docker ใช้หรือไม่ก็ได้)
+- โปรเจกต์ Supabase ที่มีข้อมูลอาหาร
+
+#### การติดตั้งในเครื่อง
+
+1. โคลนรีพอซิทอรี
+
+   ```bash
+   git clone https://github.com/Seigo2058/iWDC-1.git
+   cd iWDC-1
+   ```
+
+2. สร้างไฟล์ตั้งค่าสภาพแวดล้อม
+
+   ```
+   # web/.env.local
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   AI_API_ORIGIN=http://localhost:8000
+
+   # ai/.env
+   DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME
+   GEMINI_API_KEY=
+   ```
+
+3. รันเซิร์ฟเวอร์ AI
+
+   ```bash
+   cd ai
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   uvicorn app.main:app --reload
+   ```
+
+4. รันเว็บแอป (ในเทอร์มินัลอีกหน้าต่าง)
+
+   ```bash
+   cd web
+   npm install
+   npm run dev
+   ```
+
+5. ตรวจสอบการทำงาน: เปิด http://localhost:3000 และ http://localhost:8000/ ต้องแสดง `API is running`
+
+<a id="th-4"></a>
+
+### ขั้นตอนการพัฒนา
+
+#### กลยุทธ์การแตกแบรนช์
+
+| แบรนช์ | การใช้งาน |
+| --- | --- |
+| `main` | แบรนช์สำหรับใช้งานจริง |
+| `dev/xxx`, `feat/xxx` | ฟีเจอร์ใหม่ |
+| `fix/xxx` | แก้บั๊ก |
+| `backend/xxx` | งานฝั่งแบ็กเอนด์ |
+
+#### วงจรการพัฒนา
+
+1. สร้างแบรนช์ทำงานจาก `main`
+2. พัฒนาและตรวจสอบในเครื่อง
+3. รัน `npm run lint` ใน `web/`
+4. สร้าง Pull Request
+5. Merge เข้า `main`
+
+---
+
+<a id="ja"></a>
+
+## 日本語
+
+<a id="ja-0"></a>
+
+### 概要
+
+ALLERQUALは、食物アレルギーや宗教上の食の制限がある旅行者が、海外の料理をカメラで確認できるWebアプリです。メニューや料理の写真から料理名を判別し、食材やアレルゲンを表示します。英語・日本語・タイ語に対応しています。
+
+公開URL: https://iwdc-1-allerqual.vercel.app/
+
+<a id="ja-1"></a>
+
+### 使用技術
+
+#### バックエンド
+
+- Python 3.12, FastAPI 0.162
+- SQLAlchemy 2.1, Supabase (PostgreSQL), ChromaDB 1.5
+- Gemini API (google-genai 2.34)
+
+#### フロントエンド
+
+- Next.js 16.3, React 19.2, TypeScript 5.9
+- Tailwind CSS 4.3
+
+#### 開発ツール
+
+- Git / GitHub, ESLint, Docker
+- Figma, Illustrator
+- Vercel, Render
+
+<a id="ja-2"></a>
+
+### 関連ドキュメント
+
+- [Google OAuthの設定手順](docs/google-oauth-setup.md)
+- [認証の要件定義](docs/requirements-auth.md)
+- [パーソナル設定の要件定義](docs/requirements-settings.md)
+- API仕様（Swagger UI・AIサーバー起動中）: http://localhost:8000/docs
+
+<a id="ja-3"></a>
+
+### 環境構築手順
+
+#### 前提条件
+
+- Node.js 20.9 以上、npm
+- Python 3.12 以上
+- Git（Dockerは任意）
+- 料理データを登録したSupabaseプロジェクト
+
+#### ローカル開発環境の構築
+
+1. リポジトリをクローン
+
+   ```bash
+   git clone https://github.com/Seigo2058/iWDC-1.git
+   cd iWDC-1
+   ```
+
+2. 環境変数ファイルを作成
+
+   ```
+   # web/.env.local
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   AI_API_ORIGIN=http://localhost:8000
+
+   # ai/.env
+   DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME
+   GEMINI_API_KEY=
+   ```
+
+3. AIサーバーを起動
+
+   ```bash
+   cd ai
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   uvicorn app.main:app --reload
+   ```
+
+4. 別のターミナルでWebアプリを起動
+
+   ```bash
+   cd web
+   npm install
+   npm run dev
+   ```
+
+5. 動作確認: http://localhost:3000 を開く。http://localhost:8000/ は `API is running` を返します
+
+<a id="ja-4"></a>
+
+### 開発フロー
+
+#### ブランチ戦略
+
+| ブランチ | 用途 |
+| --- | --- |
+| `main` | 本番ブランチ |
+| `dev/xxx`、`feat/xxx` | 機能開発 |
+| `fix/xxx` | 不具合の修正 |
+| `backend/xxx` | バックエンドの作業 |
+
+#### 開発サイクル
+
+1. `main` から作業ブランチを作成
+2. 実装してローカルで確認
+3. `web/` で `npm run lint` を実行
+4. プルリクエストを作成
+5. `main` にマージ
+
+---
+
+<a id="details"></a>
+
+# Project details / รายละเอียดโครงการ / プロジェクト詳細
+
+<a id="d-en"></a>
+
+## English
+
+A web app for travellers with food allergies or religious dietary restrictions who cannot tell what is in a dish abroad. Point the camera at a menu or dish to check it.
+
+- Demo: https://iwdc-1-allerqual.vercel.app/
+
+<a id="d-en-0"></a>
+
+### Overview and background
+
+- Target: travellers with food allergies or religious dietary restrictions
+- Problem: dish names or photos on local-language menus do not show what is inside. We noticed this when explaining our cafeteria menu to students from Thailand
+- Main features:
+  - Photograph a menu or sign with the in-app camera
+  - Select ingredients you cannot eat
+  - Identify the dish from the image and read its details
+  - English, Japanese and Thai
+- Team: 2 designers, 1 engineer, 1 AI engineer (2 weeks, International Collaboration between RMUTT and Hokkaido Information University)
+- My role: planning, requirements definition, technology selection, coding
+
+<a id="d-en-1"></a>
+
+### Tech stack and reasons
+
+- Frontend: Next.js (v16.3) — I had used it before, and it can change content based on user information. React 19, TypeScript 5.9, Tailwind CSS 4.3
+- Backend: FastAPI (v0.162, Python), Gemini API — dish recognition from images
+- Database: Supabase (PostgreSQL) — easy to set up; ChromaDB (v1.5) — search data
+- Infrastructure: Vercel — works well with Next.js; Render — runs the AI backend
+- Design: Figma, Illustrator
+
+<a id="d-en-2"></a>
+
+### Diagrams
+
+#### System architecture
 
 ```mermaid
 flowchart LR
@@ -101,30 +466,50 @@ flowchart LR
   AI -->|"5. Show result"| APP
 ```
 
-<a id="en-5"></a>
+#### Database (ER diagram, main columns)
+
+```mermaid
+erDiagram
+  auth_users ||--|| users : "Google login"
+  users ||--o{ user_allergy : has
+  users ||--o{ user_nutrition : has
+  allergy ||--o{ user_allergy : "allergy_1..30"
+  users {
+    int user_id PK
+    uuid auth_user_id FK
+    text diet_style
+    timestamptz onboarded_at
+  }
+  user_allergy {
+    int user_id FK
+  }
+  user_nutrition {
+    int user_id FK
+  }
+  allergy {
+    int allergy_id PK
+    text allergy_code
+  }
+  food_items {
+    int food_id PK
+    string name_en
+    string name_th
+    string name_jp
+    json ingredients
+    json allergens
+  }
+```
+
+<a id="d-en-3"></a>
 
 ### Challenges and solutions
 
-**Cropping interaction**  
-The behaviour of the crop elements and touch gestures was hard to get right. We finished it by adjusting styles and code, with help from AI.
+- Crop elements and touch gestures were hard to get right → adjusted styles and code with help from AI, and completed the interaction
+- Sending photos as captured caused processing errors due to the image format → convert to JPEG under 1 MB at capture time
 
-**Sending images**  
-Sending captured photos as they were caused processing errors because of the image format. We now convert them to JPEG under 1 MB at capture time.
+<a id="d-en-4"></a>
 
-
-<a id="en-6"></a>
-
-### Timeline
-
-| Item | Detail |
-| --- | --- |
-| Aug 19 – 29, 2026 | Workshop, first half (Hokkaido) |
-| Sep 6 – 16, 2026 | Workshop, second half (Thailand) |
-| Oct – Dec 2026 | Added login and My Page, revised UI/UX |
-
-<a id="en-7"></a>
-
-### Setup
+### Running locally
 
 Requirements: Node.js 20.9 or later, npm, Python 3.12 or later
 
@@ -169,58 +554,52 @@ uvicorn app.main:app --reload      # http://localhost:8000/docs
 
 A Supabase project with the dish data is required. For Google sign-in, see [docs/google-oauth-setup.md](docs/google-oauth-setup.md) (Japanese).
 
+<a id="d-en-5"></a>
+
+### Future plans
+
+- Add more dishes to the database so that more recognised dishes show details
+- Test with travellers and improve usability
+
 ---
 
-<a id="th"></a>
+<a id="d-th"></a>
 
 ## ภาษาไทย
 
-ALLERQUAL เป็นเว็บแอปที่ช่วยให้นักท่องเที่ยวที่แพ้อาหารหรือมีข้อจำกัดด้านอาหารตามหลักศาสนา ตรวจสอบอาหารต่างประเทศได้ด้วยกล้อง พัฒนาขึ้นในโครงการความร่วมมือระหว่างประเทศ ระหว่างมหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี (RMUTT) และ Hokkaido Information University ประเทศญี่ปุ่น
+เว็บแอปสำหรับนักท่องเที่ยวที่แพ้อาหารหรือมีข้อจำกัดด้านอาหารตามหลักศาสนา และไม่รู้ว่าอาหารต่างประเทศมีส่วนผสมอะไร เพียงใช้กล้องถ่ายเมนูหรืออาหารก็ตรวจสอบได้
 
-เว็บไซต์: https://iwdc-1-allerqual.vercel.app/
+- เดโม: https://iwdc-1-allerqual.vercel.app/
 
-<a id="th-0"></a>
+<a id="d-th-0"></a>
 
-### ภาพรวม
+### ภาพรวมและที่มา
 
-| รายการ | รายละเอียด |
-| --- | --- |
-| ระยะเวลาพัฒนา | 2 สัปดาห์ |
-| ทีม | นักออกแบบ 2 คน วิศวกร 1 คน วิศวกร AI 1 คน |
-| หน้าที่ของฉัน | วางแผน กำหนดความต้องการ เลือกเทคโนโลยี และเขียนโค้ด |
+- กลุ่มเป้าหมาย: นักท่องเที่ยวที่แพ้อาหารหรือมีข้อจำกัดด้านอาหารตามหลักศาสนา
+- ปัญหา: ชื่อหรือรูปอาหารในเมนูภาษาท้องถิ่นไม่บอกว่ามีอะไรอยู่ในนั้น เราสังเกตเห็นตอนอธิบายเมนูโรงอาหารให้นักศึกษาไทยฟัง
+- ฟีเจอร์หลัก:
+  - ถ่ายเมนูหรือป้ายด้วยกล้องในแอป
+  - เลือกส่วนผสมที่รับประทานไม่ได้
+  - ระบุชื่ออาหารจากภาพและแสดงรายละเอียด
+  - รองรับภาษาอังกฤษ ญี่ปุ่น และไทย
+- ทีม: นักออกแบบ 2 คน วิศวกร 1 คน วิศวกร AI 1 คน (2 สัปดาห์ โครงการความร่วมมือระหว่าง RMUTT และ Hokkaido Information University)
+- หน้าที่ของฉัน: วางแผน กำหนดความต้องการ เลือกเทคโนโลยี และเขียนโค้ด
 
-<a id="th-1"></a>
+<a id="d-th-1"></a>
 
-### ที่มาและปัญหา
+### เทคโนโลยีและเหตุผลที่เลือก
 
-หัวข้อของเวิร์กช็อปคือ "การท่องเที่ยว" เมื่อนักศึกษาไทยมาที่มหาวิทยาลัยของเรา เมนูในโรงอาหารมีเพียงภาษาญี่ปุ่นและรูปตัวอย่างอาหาร เราจึงต้องอธิบายส่วนผสมให้ฟัง ทำให้เราตระหนักว่าในต่างประเทศ ชื่อหรือรูปอาหารอย่างเดียวมักไม่บอกว่ามีอะไรอยู่ในนั้น เราใช้กระบวนการ Design Thinking (ทำความเข้าใจผู้ใช้ นิยามปัญหา ระดมความคิด ออกแบบ สร้างต้นแบบ) ในการพัฒนา
+- ฟรอนต์เอนด์: Next.js (v16.3) — เคยใช้มาก่อน และเปลี่ยนเนื้อหาตามข้อมูลผู้ใช้ได้ React 19, TypeScript 5.9, Tailwind CSS 4.3
+- แบ็กเอนด์: FastAPI (v0.162, Python), Gemini API — ระบุอาหารจากภาพ
+- ฐานข้อมูล: Supabase (PostgreSQL) — ตั้งค่าง่าย; ChromaDB (v1.5) — ข้อมูลสำหรับค้นหา
+- โครงสร้างพื้นฐาน: Vercel — ทำงานเข้ากับ Next.js ได้ดี; Render — รันแบ็กเอนด์ AI
+- ออกแบบ: Figma, Illustrator
 
-<a id="th-2"></a>
+<a id="d-th-2"></a>
 
-### ฟีเจอร์หลัก
+### แผนภาพ
 
-- **ถ่ายภาพ:** ถ่ายเมนูหรือป้ายภาษาท้องถิ่นด้วยกล้องในแอป
-- **เลือกการแพ้อาหาร:** เลือกส่วนผสมที่รับประทานไม่ได้จากการแพ้หรือเหตุผลทางศาสนา
-- **รายละเอียดอาหาร:** ระบุชื่ออาหารจากภาพ แล้วแสดงรายละเอียด
-- **ภาษา:** อังกฤษ ญี่ปุ่น และไทย
-
-<a id="th-3"></a>
-
-### เทคโนโลยีที่ใช้
-
-| รายการ | รายละเอียด |
-| --- | --- |
-| แอป | TypeScript, React, Next.js, Tailwind CSS |
-| AI | Python, FastAPI, Gemini API |
-| ฐานข้อมูล | Supabase, ChromaDB |
-| โครงสร้างพื้นฐาน | Vercel, Render |
-| ออกแบบ | Figma, Illustrator |
-
-<a id="th-4"></a>
-
-### สถาปัตยกรรมระบบ
-
-ข้อกำหนดหลักคือ เนื้อหาต้องเปลี่ยนตามข้อมูลผู้ใช้ ต้องมีฐานข้อมูลเก็บข้อมูลอาหาร และต้องพัฒนาเว็บแอปได้ง่ายในเวลาสั้น เราจึงเลือก Next.js ที่เคยใช้มาก่อน เลือก Supabase ที่ตั้งค่า PostgreSQL ได้ง่าย และ Vercel ที่ทำงานเข้ากับ Next.js ได้ดี
+#### สถาปัตยกรรมระบบ
 
 ```mermaid
 flowchart LR
@@ -235,30 +614,50 @@ flowchart LR
   AI -->|"5. แสดงผล"| APP
 ```
 
-<a id="th-5"></a>
+#### ฐานข้อมูล (ER diagram เฉพาะคอลัมน์หลัก)
+
+```mermaid
+erDiagram
+  auth_users ||--|| users : "Google login"
+  users ||--o{ user_allergy : has
+  users ||--o{ user_nutrition : has
+  allergy ||--o{ user_allergy : "allergy_1..30"
+  users {
+    int user_id PK
+    uuid auth_user_id FK
+    text diet_style
+    timestamptz onboarded_at
+  }
+  user_allergy {
+    int user_id FK
+  }
+  user_nutrition {
+    int user_id FK
+  }
+  allergy {
+    int allergy_id PK
+    text allergy_code
+  }
+  food_items {
+    int food_id PK
+    string name_en
+    string name_th
+    string name_jp
+    json ingredients
+    json allergens
+  }
+```
+
+<a id="d-th-3"></a>
 
 ### ปัญหาและการแก้ไข
 
-**การครอบตัดภาพ**  
-การทำให้กรอบครอบตัดและการสัมผัสหน้าจอทำงานได้ดั่งใจเป็นเรื่องยาก เราปรับสไตล์และโค้ดอย่างละเอียดโดยใช้ AI ช่วยจนสำเร็จ
+- การทำให้กรอบครอบตัดและการสัมผัสหน้าจอทำงานได้ดั่งใจเป็นเรื่องยาก → ปรับสไตล์และโค้ดโดยใช้ AI ช่วยจนสำเร็จ
+- การส่งภาพที่ถ่ายโดยตรงทำให้ประมวลผลมีปัญหาจากรูปแบบไฟล์ → แปลงเป็น JPEG ไม่เกิน 1 MB ตั้งแต่ตอนถ่าย
 
-**การส่งข้อมูลภาพ**  
-การส่งภาพที่ถ่ายโดยตรงทำให้ระบบประมวลผลมีปัญหาจากรูปแบบไฟล์ เราจึงแปลงเป็น JPEG ขนาดไม่เกิน 1 MB ตั้งแต่ตอนถ่าย
+<a id="d-th-4"></a>
 
-
-<a id="th-6"></a>
-
-### ไทม์ไลน์
-
-| รายการ | รายละเอียด |
-| --- | --- |
-| 19 – 29 ส.ค. 2026 | เวิร์กช็อปช่วงแรก (ฮอกไกโด) |
-| 6 – 16 ก.ย. 2026 | เวิร์กช็อปช่วงหลัง (ประเทศไทย) |
-| ต.ค. – ธ.ค. 2026 | เพิ่มระบบล็อกอินและหน้า My Page ปรับปรุง UI/UX |
-
-<a id="th-7"></a>
-
-### การติดตั้ง
+### การรันในเครื่อง
 
 สิ่งที่ต้องมี: Node.js 20.9 ขึ้นไป, npm, Python 3.12 ขึ้นไป
 
@@ -303,58 +702,52 @@ uvicorn app.main:app --reload      # http://localhost:8000/docs
 
 ต้องมีโปรเจกต์ Supabase ที่มีข้อมูลอาหาร สำหรับการล็อกอินด้วย Google ดูที่ [docs/google-oauth-setup.md](docs/google-oauth-setup.md) (ภาษาญี่ปุ่น)
 
+<a id="d-th-5"></a>
+
+### แผนในอนาคต
+
+- เพิ่มข้อมูลอาหารในฐานข้อมูล เพื่อให้อาหารที่ระบุได้แสดงรายละเอียดได้มากขึ้น
+- ทดสอบกับนักท่องเที่ยวและปรับปรุงการใช้งาน
+
 ---
 
-<a id="ja"></a>
+<a id="d-ja"></a>
 
 ## 日本語
 
-ALLERQUALは、食物アレルギーや宗教上の食の制限がある人が、海外の料理をカメラで簡単に確認できるWebアプリです。タイの大学(RMUTT)と北海道情報大学の「国際コラボレーション」に参加し、制作しました。
+食物アレルギーや宗教上の食の制限があり、海外の料理に何が入っているかわからず困る旅行者向けのWebアプリです。メニューや料理をカメラで撮るだけで確認できます。
 
-公開URL: https://iwdc-1-allerqual.vercel.app/
+- デモURL: https://iwdc-1-allerqual.vercel.app/
 
-<a id="ja-0"></a>
+<a id="d-ja-0"></a>
 
-### 概要
+### 概要・背景
 
-| 項目 | 内容 |
-| --- | --- |
-| 制作期間 | 2週間 |
-| 開発人数 | デザイナー×2、エンジニア×1、AI開発エンジニア×1 |
-| 私の担当 | 企画・要件定義・技術選定・コーディング |
+- ターゲット: 食物アレルギーや宗教上の食の制限がある旅行者
+- 解決する課題: 現地語のメニューは料理の名前や写真だけでは中身がわからない。タイの学生に食堂のメニューを説明した経験から気づきました
+- 主な機能:
+  - アプリ内のカメラでメニュー表や看板を撮影
+  - 食べられない食材の選択
+  - 画像から料理名を判別し、詳細を表示
+  - 英語・日本語・タイ語に対応
+- 開発体制: デザイナー×2、エンジニア×1、AI開発エンジニア×1（2週間、RMUTTと北海道情報大学の「国際コラボレーション」）
+- 私の担当: 企画・要件定義・技術選定・コーディング
 
-<a id="ja-1"></a>
+<a id="d-ja-1"></a>
 
-### 制作背景・課題
+### 技術スタック・選定理由
 
-ワークショップのテーマは「ツーリズム」でした。北海道情報大学にタイの学生が訪れた際、食堂のメニューは日本語と料理のサンプル写真だけで、私たちが料理の内容を説明していました。そこで、外国では料理の名前や写真だけでは何が入っているのかわからないことが多いと気づきました。デザインシンキング（共感・定義・アイデア出し・設計・試作）の流れで開発を進めました。
+- フロントエンド: Next.js (v16.3) — 使用経験があり、ユーザーの情報をもとに内容を動的に変えられるため。React 19、TypeScript 5.9、Tailwind CSS 4.3
+- バックエンド: FastAPI (v0.162、Python)、Gemini API — 画像からの料理判別
+- DB: Supabase（PostgreSQL）— 環境構築が容易なため。ChromaDB (v1.5) — 検索用データ
+- インフラ: Vercel — Next.jsとの親和性が高いため。Render — AI側の実行
+- デザイン: Figma、Illustrator
 
-<a id="ja-2"></a>
+<a id="d-ja-2"></a>
 
-### 主な機能
+### 構成図
 
-- **撮影画面:** 現地の言語で書かれたメニュー表や看板を、アプリ内のカメラで撮影します
-- **アレルギー選択画面:** アレルギーや宗教上の理由で食べられない食材を選択できます
-- **料理詳細画面:** 画像から料理名を判別し、料理の詳細を閲覧できます
-- **対応言語:** 英語・日本語・タイ語
-
-<a id="ja-3"></a>
-
-### 使用技術
-
-| 項目 | 内容 |
-| --- | --- |
-| アプリ側 | TypeScript、React、Next.js、Tailwind CSS |
-| AI側 | Python、FastAPI、Gemini API |
-| DB | Supabase、ChromaDB |
-| インフラ | Vercel、Render |
-| デザイン | Figma、Illustrator |
-
-<a id="ja-4"></a>
-
-### 構成図と技術選定の理由
-
-主な要件は、ユーザーの情報をもとに内容を動的に変えられること、料理の情報を保存するデータベースがあること、短期間でWebアプリを作れることの3点でした。以前に使った経験のあるNext.js、PostgreSQLの環境構築が容易なSupabase、Next.jsとの親和性が高いVercelを採用しました。
+#### システム構成
 
 ```mermaid
 flowchart LR
@@ -369,30 +762,50 @@ flowchart LR
   AI -->|"5. 結果を表示"| APP
 ```
 
-<a id="ja-5"></a>
+#### データベース（ER図・主なカラム）
 
-### 課題と解決方法
+```mermaid
+erDiagram
+  auth_users ||--|| users : "Google login"
+  users ||--o{ user_allergy : has
+  users ||--o{ user_nutrition : has
+  allergy ||--o{ user_allergy : "allergy_1..30"
+  users {
+    int user_id PK
+    uuid auth_user_id FK
+    text diet_style
+    timestamptz onboarded_at
+  }
+  user_allergy {
+    int user_id FK
+  }
+  user_nutrition {
+    int user_id FK
+  }
+  allergy {
+    int allergy_id PK
+    text allergy_code
+  }
+  food_items {
+    int food_id PK
+    string name_en
+    string name_th
+    string name_jp
+    json ingredients
+    json allergens
+  }
+```
 
-**切り抜きの操作感**  
-切り抜く際の要素の挙動とタッチ操作が、なかなか納得のいく形になりませんでした。AIを活用しつつ、細かいスタイルの変更とプログラムの調整で完成させました。
+<a id="d-ja-3"></a>
 
-**データの送信**  
-撮影した画像をそのまま送信すると、画像のフォーマットが原因で処理に問題が発生しました。撮影時にJPEG形式かつ1MB以内に変換してから送信するようにしました。
+### 工夫した点・苦労した点
 
+- 切り抜きの要素の挙動とタッチ操作が納得のいく形にならない → AIを活用しつつ、スタイルとプログラムを調整して完成
+- 撮影画像をそのまま送ると、フォーマットが原因で処理に問題が発生 → 撮影時にJPEG形式・1MB以内へ変換してから送信
 
-<a id="ja-6"></a>
+<a id="d-ja-4"></a>
 
-### 制作時期・更新履歴
-
-| 項目 | 内容 |
-| --- | --- |
-| 2026年8月19日〜8月29日 | ワークショップ前半（北海道） |
-| 2026年9月6日〜9月16日 | ワークショップ後半（タイ） |
-| 2026年10月〜12月 | ログイン機能の実装とマイページの追加、UI・UXデザインの修正 |
-
-<a id="ja-7"></a>
-
-### セットアップ
+### ローカル起動手順
 
 必要なもの: Node.js 20.9 以上、npm、Python 3.12 以上
 
@@ -437,46 +850,18 @@ uvicorn app.main:app --reload      # http://localhost:8000/docs
 
 料理データを登録したSupabaseプロジェクトが必要です。Googleログインの設定は [docs/google-oauth-setup.md](docs/google-oauth-setup.md) を参照してください。
 
+<a id="d-ja-5"></a>
+
+### 今後の展望
+
+- 料理データを増やし、判別した料理の詳細を表示できる範囲を広げる
+- 旅行者に使ってもらい、使いやすさを改善する
+
 ---
 
-<a id="dev"></a>
+<a id="docker"></a>
 
-## Developer reference
-
-### Directory structure
-
-```
-iWDC-1/
-├── web/                    ← Next.js
-│   ├── app/                # App Router
-│   ├── components/         # Shared UI components
-│   ├── public/
-│   ├── package.json
-│   └── ...
-├── ai/                     ← FastAPI
-│   ├── app/
-│   │   ├── main.py         # FastAPI entry point
-│   │   ├── config.py       # Settings loaded from environment variables
-│   │   ├── routers/        # Endpoints
-│   │   ├── services/       # OCR, embedding and RAG logic
-│   │   ├── db/             # PostgreSQL and ChromaDB connections
-│   │   └── schemas/        # Request / response models
-│   ├── requirements.txt
-│   └── Dockerfile
-├── docs/
-└── README.md
-```
-
-### web commands
-
-| Command         | Description                                            |
-| --------------- | ------------------------------------------------------ |
-| `npm run dev`   | Start the development server                            |
-| `npm run build` | Create a production build                               |
-| `npm run start` | Serve the production build (run `npm run build` first)  |
-| `npm run lint`  | Check the code with ESLint                              |
-
-### ai with Docker
+## ai with Docker
 
 To run it with Docker:
 
@@ -487,9 +872,3 @@ docker run --rm -p 8000:8000 --env-file .env iwdc-ai
 ```
 
 `GET /` is a quick connectivity check.
-
-### Troubleshooting
-
-- **Port 3000 is already in use**: specify another port, e.g. `npm run dev -- -p 3001`.
-- **Dependency installation fails**: try a clean install with `rm -rf node_modules && npm install`.
-- **Stale build output**: remove the build cache with `rm -rf .next` and run the command again.
