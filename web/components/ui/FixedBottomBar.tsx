@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 
 /** Buttons fixed to the bottom of the screen over a scrolling page, on a
  *  band of the page background that fades out upward over the content
- *  (Figma: the gradient behind the allergy screen's Back / Save and the
- *  dish list's Back). Pages using it need bottom padding so their last
+ *  (Figma: the gradient behind the dish list's Back). Pages using it need bottom padding so their last
  *  content can scroll clear of it. `className` adds padding/gaps. */
 export function FixedBottomBar({
   children,

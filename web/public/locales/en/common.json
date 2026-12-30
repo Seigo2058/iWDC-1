@@ -122,11 +122,6 @@
     }
   },
   "allergies": {
-    "heading": "Allergies & Intolerances",
-    "description": "Get critical safety alerts.",
-    "save": "Save",
-    "skip": "Skip",
-    "back": "Back",
     "categories": {
       "seafood": "Seafood",
       "meat": "Meat",
@@ -351,5 +346,17 @@
       "label": "Notes",
       "placeholder": "e.g. Avoid fish sauce and dashi"
     }
+  },
+  "myRules": {
+    "heading": "My Rules",
+    "edit": "Edit",
+    "allergies": "Allergies",
+    "religion": "Religion",
+    "diet": "Diet",
+    "nutrition": "Nutrition Limits",
+    "emptyTitle": "No rules set yet",
+    "emptyBody": "You can start scanning right away!\nAdd your allergies, diet, or nutrition limits anytime.",
+    "setUp": "Set up rules",
+    "loadError": "Couldn't load your rules. Please reload the page."
   }
 }
