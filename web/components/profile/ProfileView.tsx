@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ import {
   subscribeAllergySelection,
 } from "@/lib/allergens/storage";
 import { forgetGuest } from "@/lib/auth/guest";
+import { clearStoredRecentScans } from "@/lib/recentScans/storage";
 import { clearGuestSettings, type DietStyle, type Nutrition } from "@/lib/settings/storage";
 import { useT } from "@/lib/i18n/useT";
 import { createClient } from "@/lib/supabase/client";
@@ -96,7 +98,9 @@ export function ProfileView({ account, note, diet, nutrition }: ProfileViewProps
   const [editingName, setEditingName] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [signOutFailed, setSignOutFailed] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [accountError, setAccountError] = useState<"signOutError" | "deleteError" | null>(null);
 
   const saveName = async (value: string) => {
     if (!account) return;
@@ -121,20 +125,42 @@ export function ProfileView({ account, note, diet, nutrition }: ProfileViewProps
   // Each setting is edited on its setup screen, which returns here.
   const edit = (step: string) => `/${lang}/setup?step=${step}`;
 
-  const signOut = async () => {
-    setSignOutFailed(false);
-    // This device only, not every device the account is signed in on.
-    const { error } = await createClient().auth.signOut({ scope: "local" });
-    if (error) {
-      setSignOutFailed(true);
-      return;
-    }
-    // Don't leave this account's allergies for the next person on the device.
+  /** Don't leave this account's data for the next person on the device. */
+  const leaveAccount = () => {
     clearStoredAllergySelection();
     clearGuestSettings();
+    clearStoredRecentScans();
     forgetGuest();
     router.replace(`/${lang}/login`);
     router.refresh();
+  };
+
+  const signOut = async () => {
+    setAccountError(null);
+    // This device only, not every device the account is signed in on.
+    const { error } = await createClient().auth.signOut({ scope: "local" });
+    if (error) {
+      setAccountError("signOutError");
+      return;
+    }
+    leaveAccount();
+  };
+
+  const deleteAccount = async () => {
+    setAccountError(null);
+    setDeleting(true);
+    const deleted = await fetch("/auth/account", { method: "DELETE" }).then(
+      (response) => response.ok,
+      () => false,
+    );
+    if (!deleted) {
+      setDeleting(false);
+      setAccountError("deleteError");
+      return;
+    }
+    // Drops the session left in this browser; the account is already gone.
+    await createClient().auth.signOut({ scope: "local" });
+    leaveAccount();
   };
 
   const summary = (religion: boolean) => {
@@ -251,16 +277,57 @@ export function ProfileView({ account, note, diet, nutrition }: ProfileViewProps
         {account ? (
           <section className={card}>
             <div className={`${ROW} h-[81px]`}>
-              <RowContent
-                icon={<RowIcon glyph={{ src: "user-cog.svg", width: 21, height: 21 }} />}
-                title={t("profile.myAccount")}
-                value={account.email}
-              />
+              <RowIcon glyph={{ src: "user-cog.svg", width: 21, height: 21 }} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-[#422f11]">{t("profile.myAccount")}</span>
+                <span className="mt-1 block truncate text-sm text-[#6c6c6c]">{account.email}</span>
+              </span>
             </div>
             {DIVIDER}
-            <button type="button" onClick={signOut} className={`${ROW} h-[73px]`}>
+            <button type="button" onClick={signOut} disabled={deleting} className={`${ROW} h-[73px]`}>
               <RowContent icon={<RowIcon circle="signout-circle.svg" />} title={t("profile.signOut")} danger />
             </button>
+            {DIVIDER}
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              aria-expanded={confirmingDelete}
+              disabled={deleting}
+              className={`${ROW} h-[73px]`}
+            >
+              <RowContent
+                icon={
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#c00000]/5">
+                    <Trash2 aria-hidden className="size-5 text-[#c00000]" />
+                  </span>
+                }
+                title={t("profile.deleteAccount")}
+                danger
+              />
+            </button>
+            {confirmingDelete && (
+              <div className="px-[27px] pb-5 pt-1">
+                <p className="text-sm text-[#564334]">{t("profile.deleteConfirm")}</p>
+                <div className="mt-3 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingDelete(false)}
+                    disabled={deleting}
+                    className="rounded-full px-4 py-2 text-sm font-bold text-[#564334]"
+                  >
+                    {t("profile.cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={deleteAccount}
+                    disabled={deleting}
+                    className="rounded-full bg-[#c00000] px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
+                  >
+                    {t("profile.deleteSubmit")}
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         ) : (
           <section className={card}>
@@ -273,9 +340,9 @@ export function ProfileView({ account, note, diet, nutrition }: ProfileViewProps
             </Link>
           </section>
         )}
-        {signOutFailed && (
+        {accountError && (
           <p role="alert" className="mt-3 text-center text-sm text-[#c00000]">
-            {t("profile.signOutError")}
+            {t(`profile.${accountError}`)}
           </p>
         )}
 

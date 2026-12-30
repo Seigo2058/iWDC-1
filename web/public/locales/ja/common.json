@@ -284,7 +284,11 @@
     "saveError": "保存できませんでした。もう一度お試しください。",
     "signOutError": "ログアウトできませんでした。もう一度お試しください。",
     "signIn": "Googleでログイン",
-    "signInHint": "設定をアカウントに保存できます"
+    "signInHint": "設定をアカウントに保存できます",
+    "deleteAccount": "アカウントを削除",
+    "deleteConfirm": "アカウントを削除しますか？保存した設定はすべて消え、元に戻せません。",
+    "deleteSubmit": "削除する",
+    "deleteError": "アカウントを削除できませんでした。もう一度お試しください。"
   },
   "setup": {
     "next": "次へ",
