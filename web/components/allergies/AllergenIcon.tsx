@@ -56,10 +56,6 @@ const CARD_GLYPH_INSETS: Record<string, { outer: string; inner: string }> = {
   alcohol: { outer: "12.5% 14.8% 9.86% 12.5%", inner: "-2.63% -2.81%" },
 };
 
-export function hasAllergenIcon(id: string): boolean {
-  return id in GLYPH_INSETS;
-}
-
 /** A selection card's allergen glyph, drawn in the current text color
  *  (orange, or white on a selected card): the SVG is used as a mask, so its
  *  own stroke color doesn't matter. Size it with `className`. Decorative. */

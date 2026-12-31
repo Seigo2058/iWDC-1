@@ -1,6 +1,7 @@
 import type {
   ApiLang,
   FoodData,
+  IngredientItem,
   LocalizedText,
   SpicyLevel,
 } from "@/lib/analyze/types";
@@ -22,6 +23,9 @@ export function toFoodData(value: unknown): FoodData | null {
     description: toLocalizedText(raw.description),
     ingredients: toLocalizedList(raw.ingredients),
     allergens: toLocalizedList(raw.allergens),
+    possibleAllergens: toStringList(raw.possible_allergens),
+    ingredientItems: toIngredientItems(raw.ingredient_items),
+    notForKidsReason: toLocalizedText(raw.not_for_kids_reason),
     spicyLevel: toSpicyLevel(raw.spicy_level),
     audience: asText(raw.audience),
     country: asText(raw.country),
@@ -95,4 +99,19 @@ const SPICY_LEVELS: SpicyLevel[] = [
 
 function toSpicyLevel(value: unknown): SpicyLevel | null {
   return SPICY_LEVELS.find((level) => level === value) ?? null;
+}
+
+function toIngredientItems(value: unknown): IngredientItem[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.map((item) => {
+    const raw = asRecord(item);
+    return {
+      name: toLocalizedText(raw.name),
+      generallyIncluded: raw.generally_included !== false,
+      // Only an explicit true clears an ingredient for a diet.
+      vegan: raw.vegan === true,
+      vegetarian: raw.vegetarian === true,
+      allergens: toStringList(raw.allergens),
+    };
+  });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AllergenCardIcon, hasAllergenIcon } from "@/components/allergies/AllergenIcon";
+import { AllergenCardIcon } from "@/components/allergies/AllergenIcon";
 import { itemsByCategory, type AllergenCategory } from "@/lib/allergens/allergenList";
 import { useT } from "@/lib/i18n/useT";
 
@@ -19,7 +19,6 @@ export function AllergenGrid({
   return (
     <ul className="mt-2 grid grid-cols-2 gap-2 md:mt-[17px] md:gap-[13.7px]">
       {itemsByCategory(category)
-        .filter((item) => hasAllergenIcon(item.id))
         .map((item) => {
           const isSelected = selected.has(item.id);
           return (

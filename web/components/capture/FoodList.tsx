@@ -5,6 +5,7 @@ import { useLang } from "@/components/i18n/I18nProvider";
 import { foodName, localizedText } from "@/lib/analyze/localize";
 import type { FoodData } from "@/lib/analyze/types";
 import { useT } from "@/lib/i18n/useT";
+import { useJudge } from "@/lib/verdict/useJudge";
 
 interface FoodListProps {
   foods: FoodData[];
@@ -16,6 +17,7 @@ interface FoodListProps {
 export function FoodList({ foods, onSelect, onBack }: FoodListProps) {
   const t = useT();
   const lang = useLang();
+  const { judgeFood, failed } = useJudge();
 
   return (
     <DishCardList
@@ -26,8 +28,10 @@ export function FoodList({ foods, onSelect, onBack }: FoodListProps) {
         name: foodName(food, lang),
         description: localizedText(food.description, lang) || null,
         imageUrl: food.imageUrl,
+        verdict: judgeFood(food),
         onSelect: () => onSelect(index),
       }))}
+      alert={failed ? t("verdict.settingsError") : null}
       backLabel={t("capture.result.back")}
       onBack={onBack}
     />

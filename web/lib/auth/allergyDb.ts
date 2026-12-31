@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// user_allergy has columns allergy_1 … allergy_30, each an allergy.allergy_id.
-const SLOTS = Array.from({ length: 30 }, (_, i) => `allergy_${i + 1}`);
+// user_allergy has columns allergy_1 … allergy_33, each an allergy.allergy_id.
+const SLOTS = Array.from({ length: 33 }, (_, i) => `allergy_${i + 1}`);
 
 interface AllergyRow {
   allergy_id: number;

@@ -2,22 +2,8 @@ import type {
   ApiLang,
   FoodData,
   LocalizedText,
-  SpicyLevel,
 } from "@/lib/analyze/types";
 import type { Locale } from "@/lib/locales";
-
-/** The API's spicy levels carry spaces, so they are slugged before being used
- *  as i18n keys (`capture.result.spicy.*`). */
-const SPICY_LEVEL_KEYS: Record<SpicyLevel, string> = {
-  "No Spicy": "none",
-  "Low Spicy": "low",
-  "Medium Spicy": "medium",
-  "Very Spicy": "very",
-};
-
-export function spicyLevelKey(level: SpicyLevel): string {
-  return SPICY_LEVEL_KEYS[level];
-}
 
 export function toApiLang(lang: Locale): ApiLang {
   return lang === "ja" ? "jp" : lang;
@@ -86,28 +72,4 @@ export function audienceGroups(audience: string): AudienceGroup[] | null {
     default:
       return null;
   }
-}
-
-// The database names countries in English; these are the ones it uses (and
-// neighbors likely to follow), by ISO region code for Intl.DisplayNames.
-const COUNTRY_CODES: Record<string, string> = {
-  thailand: "TH",
-  japan: "JP",
-  china: "CN",
-  korea: "KR",
-  "south korea": "KR",
-  vietnam: "VN",
-  india: "IN",
-  indonesia: "ID",
-  malaysia: "MY",
-  singapore: "SG",
-  philippines: "PH",
-};
-
-/** The country in the display language ("Thailand" -> "タイ" / "ไทย"),
- *  or as stored when it isn't one of the known names. */
-export function countryName(country: string, lang: Locale): string {
-  const code = COUNTRY_CODES[country.trim().toLowerCase()];
-  if (!code) return country;
-  return new Intl.DisplayNames(lang, { type: "region" }).of(code) ?? country;
 }

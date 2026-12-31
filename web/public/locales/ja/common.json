@@ -51,7 +51,6 @@
     },
     "result": {
       "ingredients": "主な材料",
-      "spicyLevel": "辛さ",
       "spicy": {
         "none": "辛くない",
         "low": "少し辛い",
@@ -59,7 +58,6 @@
         "very": "とても辛い"
       },
       "nutrition": "栄養情報",
-      "nutritionNote": "一食分あたりの平均的な栄養素",
       "calories": "カロリー",
       "protein": "タンパク質",
       "carbs": "炭水化物",
@@ -68,19 +66,10 @@
       "detectedFoods": "見つかった料理 ({{count}})",
       "checkDishes": "料理の情報をチェックしましょう。",
       "back": "戻る",
-      "allergyWarning": "設定したアレルギー品目が含まれています",
-      "allergyNoMatch": "設定したアレルギー品目は、この料理のアレルギー情報に含まれていません。",
       "allergyNoData": "この料理のアレルギー情報は登録されていません。",
       "allergyCheckNote": "データベースの情報による判定で、すべてを網羅しているとは限りません。必ずお店に確認してください。",
-      "ingredientsSafety": "原材料と安全性",
-      "allergensDetected": "検出されたアレルゲン",
-      "yourAllergy": "あなたのアレルギー",
-      "otherAllergen": "その他のアレルゲン",
-      "moreInformation": "詳細情報",
       "openSource": "参考サイト",
       "home": "ホーム",
-      "country": "国",
-      "suitableFor": "おすすめの対象",
       "audience": {
         "adult": "大人",
         "child": "子ども"
@@ -144,7 +133,14 @@
       "onion": "玉ねぎ",
       "leek_scallion": "ネギ",
       "chives": "ニラ・チャイブ",
-      "rakkyo": "らっきょう"
+      "rakkyo": "らっきょう",
+      "buckwheat": "そば",
+      "sesame": "ごま",
+      "cashew": "カシューナッツ",
+      "walnut": "くるみ",
+      "wheat": "小麦",
+      "crustaceans": "甲殻類",
+      "sulfite": "亜硫酸塩"
     }
   },
   "nav": {
@@ -347,5 +343,40 @@
     "emptyBody": "すぐにスキャンを始められます！\nアレルギー・食事スタイル・栄養の目安は\nいつでも追加できます。",
     "setUp": "ルールを設定",
     "loadError": "ルールを読み込めませんでした。ページを再読み込みしてください。"
+  },
+  "verdict": {
+    "level": {
+      "safe": "Safe",
+      "check": "Check",
+      "avoid": "Avoid"
+    },
+    "allClear": "避ける食材・栄養の上限に該当しません",
+    "contains": "{{items}}を含みます",
+    "mayContain": "{{items}}を含む可能性があります",
+    "near": "{{nutrient}}が上限に近い（{{value}} / {{limit}} {{unit}}）",
+    "exceeds": "{{nutrient}}が上限超え（{{value}} / {{limit}} {{unit}}）",
+    "noData": "原材料の情報がありません。お店に確認してください。",
+    "maybe": "可能性あり",
+    "otherAllergens": "その他のアレルゲン",
+    "showToStaff": "お店の人に見せる",
+    "play": "音声を再生",
+    "noVoice": "この端末では音声を再生できませんでした。音量とマナーモードを確認するか、この画面をお店の人に見せてください。",
+    "staffQuestion": "「{{dish}}」を注文したいのですが、この料理には{{items}}が含まれていますか？",
+    "forKids": "お子様向け",
+    "kidsOk": "適しています",
+    "kidsNot": "おすすめしません",
+    "editLimits": "上限を編集",
+    "nutritionNote": "栄養値はAIによる推定です。上限はプロフィールで変更できます。",
+    "settingsError": "設定を読み込めないため、判定を表示できません。再読み込みしてください。",
+    "dishError": "一部の料理を読み込めなかったため、判定を表示していません。",
+    "dietItems": {
+      "meat": "肉",
+      "seafood": "魚介"
+    },
+    "groups": {
+      "allergen": "アレルゲン",
+      "religion": "宗教上の制限",
+      "diet": "食事スタイル"
+    }
   }
 }

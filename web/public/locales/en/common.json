@@ -51,15 +51,13 @@
     },
     "result": {
       "ingredients": "Ingredients",
-      "spicyLevel": "Spicy Level",
       "spicy": {
         "none": "Not spicy",
         "low": "Mildly spicy",
         "medium": "Medium spicy",
         "very": "Very spicy"
       },
-      "nutrition": "Nutritional Profile",
-      "nutritionNote": "Average nutrients per meal",
+      "nutrition": "Nutrition",
       "calories": "Calories",
       "protein": "Protein",
       "carbs": "Carbs",
@@ -68,19 +66,10 @@
       "detectedFoods": "Detected Foods ({{count}})",
       "checkDishes": "Check out the information of the foods.",
       "back": "Back",
-      "allergyWarning": "Contains allergens you selected",
-      "allergyNoMatch": "None of your selected allergens are listed for this dish.",
       "allergyNoData": "No allergen information is registered for this dish.",
       "allergyCheckNote": "Based on our database, which may be incomplete. Always check with the restaurant.",
-      "ingredientsSafety": "Ingredients & Safety",
-      "allergensDetected": "Allergens Detected",
-      "yourAllergy": "Your Allergy",
-      "otherAllergen": "Other Allergen",
-      "moreInformation": "More Information",
       "openSource": "Open Source Link",
       "home": "Home",
-      "country": "Country",
-      "suitableFor": "Suitable for",
       "audience": {
         "adult": "Adult",
         "child": "Child"
@@ -144,7 +133,14 @@
       "onion": "Onion",
       "leek_scallion": "Leek/Scallion",
       "chives": "Chives",
-      "rakkyo": "Rakkyo"
+      "rakkyo": "Rakkyo",
+      "buckwheat": "Buckwheat",
+      "sesame": "Sesame",
+      "cashew": "Cashew nut",
+      "walnut": "Walnut",
+      "wheat": "Wheat",
+      "crustaceans": "Crustaceans",
+      "sulfite": "Sulfites"
     }
   },
   "nav": {
@@ -348,5 +344,40 @@
     "emptyBody": "You can start scanning right away!\nAdd your allergies, diet, or nutrition limits anytime.",
     "setUp": "Set up rules",
     "loadError": "Couldn't load your rules. Please reload the page."
+  },
+  "verdict": {
+    "level": {
+      "safe": "Safe",
+      "check": "Check",
+      "avoid": "Avoid"
+    },
+    "allClear": "Matches all rules & nutrition limits",
+    "contains": "Contains {{items}}",
+    "mayContain": "May contain {{items}}",
+    "near": "{{nutrient}} near limit ({{value}} / {{limit}} {{unit}})",
+    "exceeds": "Exceeds {{nutrient}} limit ({{value}} / {{limit}} {{unit}})",
+    "noData": "No ingredient data. Ask the staff.",
+    "maybe": "may contain",
+    "otherAllergens": "Other allergens",
+    "showToStaff": "Show to staff",
+    "play": "Play the question",
+    "noVoice": "Couldn't play the audio on this device. Check the volume and silent mode, or show this screen to the staff.",
+    "staffQuestion": "I would like to order {{dish}}. Does it contain {{items}}?",
+    "forKids": "For kids",
+    "kidsOk": "Suitable",
+    "kidsNot": "Not ideal",
+    "editLimits": "Edit limits",
+    "nutritionNote": "Nutrition values are AI estimates. Limits can be changed in your profile.",
+    "settingsError": "Couldn't read your settings, so dishes aren't rated. Please reload.",
+    "dishError": "Some dishes couldn't be loaded, so they aren't rated.",
+    "dietItems": {
+      "meat": "Meat",
+      "seafood": "Seafood"
+    },
+    "groups": {
+      "allergen": "Allergens",
+      "religion": "Religions",
+      "diet": "Diet"
+    }
   }
 }

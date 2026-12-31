@@ -38,50 +38,17 @@ export function FoodDetailSkeleton({ name }: { name: string | null }) {
         </section>
 
         <div className={FOOD_DETAIL_LAYOUT.cards}>
-          <InfoCard
-            icon="/images/icons/food/shield.svg"
-            title={t("capture.result.ingredientsSafety")}
-            className="md:order-[-2]"
-          >
-            <div className="rounded-2xl bg-[#f4f4f4] p-4 md:rounded-[23px] md:p-[25px]">
-              <Bone className="h-[18px] w-1/2 rounded md:h-7" />
-              <div className="mt-3.5 grid grid-cols-2 gap-3 md:mt-5 md:gap-[17.5px]">
-                <Bone className="h-[55px] rounded-2xl md:h-20 md:rounded-[23px]" />
-                <Bone className="h-[55px] rounded-2xl md:h-20 md:rounded-[23px]" />
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-x-1.5 gap-y-2 px-[3px] md:mt-6 md:gap-x-2 md:gap-y-3 md:px-1">
-              {["w-16", "w-20", "w-14", "w-24", "w-[4.5rem]"].map((width) => (
-                <Bone key={width} className={`h-[29px] rounded-full md:h-[30px] ${width}`} />
-              ))}
-            </div>
-          </InfoCard>
-
-          <InfoCard icon="/images/icons/food/fire.svg" title={t("capture.result.spicyLevel")}>
-            <div className="flex items-center gap-x-6 pl-[11px] md:gap-x-9 md:pl-4">
-              <Bone className="h-[30px] w-[140px] rounded-lg md:h-[43.5px] md:w-[206px]" />
-              <Bone className="h-[39px] w-24 rounded-full md:h-[57px] md:w-36" />
-            </div>
-          </InfoCard>
-
-          <InfoCard icon="/images/icons/food/dining.svg" title={t("capture.result.howToEat")}>
-            <div className="flex flex-col gap-2 px-[5px] md:gap-3 md:px-2">
-              <Bone className="h-3.5 w-full rounded md:h-5" />
-              <Bone className="h-3.5 w-3/4 rounded md:h-5" />
-            </div>
-          </InfoCard>
-
-          <InfoCard
-            icon="/images/icons/food/chart.svg"
-            title={t("capture.result.nutrition")}
-            className="md:order-[-1]"
-          >
-            <div className="grid grid-cols-4 gap-1.5 md:gap-2">
-              {[0, 1, 2, 3].map((index) => (
-                <Bone key={index} className="h-[85px] rounded-2xl md:h-[124px] md:rounded-[23px]" />
-              ))}
-            </div>
-          </InfoCard>
+          <Bone className="h-44 rounded-[32px]" />
+          {["capture.result.ingredients", "capture.result.nutrition", "capture.result.howToEat"].map(
+            (title) => (
+              <InfoCard key={title} title={t(title)}>
+                <div className="flex flex-col gap-2">
+                  <Bone className="h-3.5 w-full rounded" />
+                  <Bone className="h-3.5 w-3/4 rounded" />
+                </div>
+              </InfoCard>
+            ),
+          )}
         </div>
       </div>
     </div>

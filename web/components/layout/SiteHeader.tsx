@@ -23,7 +23,7 @@ export function SiteHeader() {
   const step = useCaptureStore((state) => state.step);
   const isError = useSyncExternalStore(subscribeErrorScreen, isErrorScreenShown, () => false);
 
-  // Home, login, profile, the setup and error screens use the newer "Navigation Bar-v2"
+  // Home, login, profile, the setup, result and error screens use the newer "Navigation Bar-v2"
   // design: one combined mark on the left, buttons on the right.
   const isLogin = pathname === `/${lang}/login`;
   const isHome = pathname === `/${lang}`;
@@ -34,7 +34,9 @@ export function SiteHeader() {
     isLogin ||
     pathname === `/${lang}/profile` ||
     pathname === `/${lang}/setup` ||
-    (pathname === `/${lang}/capture` && step === "allergy");
+    (pathname === `/${lang}/capture` && (step === "allergy" || step === "result")) ||
+    pathname.startsWith(`/${lang}/foods/`) ||
+    pathname.startsWith(`/${lang}/scans/`);
   if (usesNewBar) {
     return (
       <header className={`sticky top-0 z-30 bg-[#ff8500] ${isWide ? "px-[21px] md:px-[10%]" : "px-[21px]"}`}>
@@ -76,7 +78,7 @@ export function SiteHeader() {
   return (
     // Sticky rather than fixed: it keeps its place in the layout, so pages
     // need no top padding for it (and those sized as "the viewport minus
-    // the header" stay right). Above FixedBottomBar and page content.
+    // the header" stay right). Above page content.
     <header
       className={`sticky top-0 z-30 bg-[#e98b00] px-gutter ${isFullScreenOnPhone ? "max-md:hidden" : ""}`}
     >

@@ -10,6 +10,16 @@ export interface LocalizedText {
   jp: string;
 }
 
+export interface IngredientItem {
+  name: LocalizedText;
+  /** False when only some recipes have it. */
+  generallyIncluded: boolean;
+  vegan: boolean;
+  vegetarian: boolean;
+  /** Allergy codes the ingredient carries. */
+  allergens: string[];
+}
+
 export interface FoodData {
   foodId: number | null;
   nameEn: string;
@@ -17,7 +27,13 @@ export interface FoodData {
   nameJp: string;
   description: LocalizedText;
   ingredients: Record<ApiLang, string[]>;
+  /** Allergy codes the dish normally contains. */
   allergens: Record<ApiLang, string[]>;
+  /** Allergy codes only some recipes contain. */
+  possibleAllergens: string[];
+  /** Null when the backend didn't send them, so diets can't be judged. */
+  ingredientItems: IngredientItem[] | null;
+  notForKidsReason: LocalizedText;
   spicyLevel: SpicyLevel | null;
   /** Who the dish suits, as the database says it: "Adult", or "Both" for
    *  adults and children. */

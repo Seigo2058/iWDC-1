@@ -24,6 +24,7 @@ class ChatRequest(BaseModel):
 from app.db.postgres import get_session
 from app.db.models import FoodItem
 from app.services import gemini
+from app.services.dishes import to_dishes
 
 from app.services.rag import retrieve, generate_answer
 
@@ -33,31 +34,6 @@ def gemini_unavailable_http_error(error: gemini.GeminiUnavailableError) -> HTTPE
     if error.quota_exhausted:
         return HTTPException(status_code=429, detail="AI request limit reached for all models. Please try again later.")
     return HTTPException(status_code=503, detail="AI models are busy right now. Please try again later.")
-
-def food_to_dict(item: FoodItem) -> dict:
-    """The dish shape shared by /analyze-food and /foods/{food_id}, so the web
-    app parses both the same way."""
-    return {
-        "food_id": item.food_id,
-        "name_en": item.name_en,
-        "name_th": item.name_th,
-        "name_jp": item.name_jp,
-        "description": item.description,
-        "ingredients": item.ingredients,
-        "allergens": item.allergens,
-        "spicy_level": item.spicy_level,
-        # "Adult" or "Both" (adults and children), and the dish's country
-        # ("Thailand", "Japan"); shown as "Suitable for" and "Sourcing".
-        "audience": item.audience,
-        "country": item.country,
-        "calories": item.calories_kcal,
-        "protein": item.protein_g,
-        "carbs": item.carbohydrate_g,
-        "fat": item.fat_g,
-        "how_to_eat": item.how_to_eat,
-        "source_url": item.source_url,
-        "image_url": item.image_url
-    }
 
 @router.post("/analyze-food")
 async def analyze_food(
@@ -120,7 +96,7 @@ async def analyze_food(
                 "data": []
             }
         
-        food_list_data = [food_to_dict(item) for item in food_items]
+        food_list_data = await to_dishes(db, food_items)
 
         print(f"[DEBUG] 7. Successfully matched {len(food_list_data)} items in database!")
         
@@ -145,12 +121,12 @@ async def list_foods(db: AsyncSession = Depends(get_session)):
     empty list."""
     try:
         result = await db.execute(select(FoodItem).order_by(FoodItem.food_id))
-        items = result.scalars().all()
+        dishes = await to_dishes(db, result.scalars().all())
     except Exception as e:
         print(f"\n[DEBUG ERROR] list_foods failed: {str(e)}")
         raise HTTPException(status_code=500, detail="Database error.")
 
-    return {"status": "success", "data": [food_to_dict(item) for item in items]}
+    return {"status": "success", "data": dishes}
 
 @router.get("/foods/{food_id}")
 async def get_food(food_id: int, db: AsyncSession = Depends(get_session)):
@@ -158,13 +134,14 @@ async def get_food(food_id: int, db: AsyncSession = Depends(get_session)):
     # reads 404 as "the /api rewrite is missing" (a configuration error).
     try:
         item = await db.get(FoodItem, food_id)
+        dishes = await to_dishes(db, [item]) if item else []
     except Exception as e:
         print(f"\n[DEBUG ERROR] get_food failed: {str(e)}")
         raise HTTPException(status_code=500, detail="Database error.")
 
-    if item is None:
+    if not dishes:
         return {"status": "not_found", "data": None}
-    return {"status": "success", "data": food_to_dict(item)}
+    return {"status": "success", "data": dishes[0]}
 
 @router.post("/ingredient-detail")
 async def get_ingredient_detail(
