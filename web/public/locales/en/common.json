@@ -27,29 +27,17 @@
       "flash": "Flash",
       "hint": "Place the menu inside the frame"
     },
-    "reviewing": {
-      "heading": "Check the Photo",
-      "question": "Use this photo?",
-      "hint": "Make sure text is readable.",
-      "retake": "Retake",
-      "use": "Use This Photo"
-    },
     "cropping": {
       "heading": "Crop the Photo",
-      "label": "Crop Image",
-      "reset": "Reset",
-      "hint": "Make sure text is readable.",
-      "next": "Next",
+      "hint": "Drag corners to frame the text",
+      "retake": "Retake",
+      "scan": "Scan this",
       "back": "Back",
       "errorCrop": "Failed to crop the image. Please try again."
     },
     "confirming": {
-      "heading": "Confirm the Photo",
       "compressing": "Optimizing image...",
       "analyzing": "Analyzing...",
-      "decide": "Decide Photo",
-      "redoCrop": "Redo Crop",
-      "errorCompress": "Failed to optimize the image. Using the original instead.",
       "error": {
         "config": "The app is not configured correctly. Please contact support.",
         "network": "Could not reach the server. Check your connection and try again.",
@@ -58,8 +46,6 @@
         "busy": "The AI is busy right now. Please wait a moment and try again.",
         "quota": "The AI has reached today's usage limit. Please try again later."
       },
-      "label": "Confirm Image",
-      "hint": "Make sure text is readable.",
       "devModeHint": "Developer mode: the photo won't be sent",
       "devModeLoading": "Loading all dishes from the database..."
     },

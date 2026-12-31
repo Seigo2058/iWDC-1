@@ -1,15 +1,13 @@
+import type Cropper from "cropperjs";
 import { create } from "zustand";
 
 import type { AnalyzeFailureReason, FoodData } from "@/lib/analyze/types";
 
-/** capture -> review (use this photo?) -> crop -> confirm (the cropped
- *  image, where analysis runs) -> result / notFound, with the first-time
- *  allergy step between confirm and the analysis. */
+/** capture -> crop (where analysis runs) -> result / notFound, with the
+ *  first-time allergy step between the crop and the analysis. */
 export type CaptureStep =
   | "capture"
-  | "review"
   | "crop"
-  | "confirm"
   | "allergy"
   | "result"
   | "notFound";
@@ -19,22 +17,24 @@ interface CaptureState {
   rawImage: Blob | null;
   croppedImage: Blob | null;
   finalImage: Blob | null;
+  /** The selection that was last scanned (Cropper.js getData), so returning
+   *  to the crop screen shows it again. */
+  cropData: Cropper.Data | null;
   /** Every dish recognized in the photo; more than one for a menu or a
    *  shared table. Non-empty whenever step is "result". */
   foods: FoodData[];
   /** When the analysis succeeded (ISO 8601). Recent Scan records this, not the
    *  time a dish is opened from a multi-dish list (recent-scans.md 3.1). */
   scannedAt: string | null;
-  /** Set when analysis fails after leaving ConfirmStep (e.g. from the
-   *  first-time allergy step), so ConfirmStep can surface it once it regains
-   *  the "confirm" step. Cleared once read. */
+  /** Set when analysis fails, so CropStep can show it (also when it was
+   *  started from the first-time allergy step). */
   submitErrorReason: AnalyzeFailureReason | null;
-  /** While runAnalysis is waiting on the API, so ConfirmStep shows the
-   *  progress wherever the analysis was started from (itself, or the
-   *  first-time allergy step, which hands back to it). */
+  /** While runAnalysis is waiting on the API, so CropStep shows the progress
+   *  wherever the analysis was started from (itself, or the first-time
+   *  allergy step, which hands back to it). */
   analyzing: boolean;
   setRawImage: (blob: Blob) => void;
-  setCroppedImage: (blob: Blob) => void;
+  setCroppedImage: (blob: Blob, cropData: Cropper.Data) => void;
   setFinalImage: (blob: Blob) => void;
   setFoods: (foods: FoodData[]) => void;
   setSubmitErrorReason: (reason: AnalyzeFailureReason | null) => void;
@@ -48,6 +48,7 @@ const initialState = {
   rawImage: null,
   croppedImage: null,
   finalImage: null,
+  cropData: null,
   foods: [] as FoodData[],
   scannedAt: null,
   submitErrorReason: null,
@@ -56,10 +57,11 @@ const initialState = {
 
 export const useCaptureStore = create<CaptureState>((set) => ({
   ...initialState,
-  setRawImage: (blob) => set({ rawImage: blob, step: "review" }),
+  setRawImage: (blob) =>
+    set({ rawImage: blob, cropData: null, step: "crop" }),
   // A new crop invalidates the previous one's compressed copy.
-  setCroppedImage: (blob) =>
-    set({ croppedImage: blob, finalImage: null, step: "confirm" }),
+  setCroppedImage: (blob, cropData) =>
+    set({ croppedImage: blob, finalImage: null, cropData }),
   setFinalImage: (blob) => set({ finalImage: blob }),
   setFoods: (foods) =>
     set({ foods, scannedAt: new Date().toISOString(), step: "result" }),

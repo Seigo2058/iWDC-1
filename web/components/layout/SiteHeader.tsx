@@ -67,13 +67,11 @@ export function SiteHeader() {
     );
   }
 
-  // The capture flow's screens before the allergy step and result (camera,
-  // photo check, crop, final confirmation) are full height on phones with
-  // their own top row (CaptureScreen's topBar) and a way back, so the
-  // bar steps aside there.
+  // The capture flow's camera and crop screens are full height on phones with
+  // their own way back, so the bar steps aside there.
   const isFullScreenOnPhone =
     pathname === `/${lang}/capture` &&
-    (step === "capture" || step === "review" || step === "crop" || step === "confirm");
+    (step === "capture" || step === "crop");
 
   return (
     // Sticky rather than fixed: it keeps its place in the layout, so pages

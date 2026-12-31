@@ -6,9 +6,9 @@ import { useCaptureStore } from "@/lib/store/useCaptureStore";
 
 const STEPS = ["allergy", "religion", "diet", "nutrition", "notes"] as const;
 
-/** First-time-only settings between ConfirmStep and AI analysis
+/** First-time-only settings between CropStep and AI analysis
  *  (docs/requirements-settings.md): the setup screens without the name.
- *  Finishing starts the analysis and hands back to ConfirmStep, which shows
+ *  Finishing starts the analysis and hands back to CropStep, which shows
  *  its progress. */
 export function AllergyStep() {
   const croppedImage = useCaptureStore((state) => state.croppedImage);
@@ -19,9 +19,9 @@ export function AllergyStep() {
     const image = finalImage ?? croppedImage;
     if (!image) return;
 
-    goToStep("confirm");
+    goToStep("crop");
     void runAnalysis(image);
   };
 
-  return <SetupWizard steps={STEPS} onFinish={finish} onExit={() => goToStep("confirm")} />;
+  return <SetupWizard steps={STEPS} onFinish={finish} onExit={() => goToStep("crop")} />;
 }

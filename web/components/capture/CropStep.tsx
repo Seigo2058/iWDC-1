@@ -7,14 +7,21 @@ import type CropperJS from "cropperjs";
 import type { ReactCropperElement } from "react-cropper";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import {
-  CaptureScreen,
-  CaptureTopBar,
-  DecisionControls,
-  RoundOverlayButton,
+  CaptureBackButton,
+  MessagePill,
 } from "@/components/capture/CaptureScreen";
+import { ProgressText } from "@/components/ui/ProgressText";
+import { hasStoredAllergySelection } from "@/lib/allergens/storage";
+import { compressPhoto } from "@/lib/capture/compressPhoto";
+import { runAnalysis } from "@/lib/capture/runAnalysis";
+import {
+  getDevModeSnapshot,
+  getServerDevModeSnapshot,
+  subscribeDevMode,
+} from "@/lib/devMode/storage";
 import { useT } from "@/lib/i18n/useT";
 import { useCaptureStore } from "@/lib/store/useCaptureStore";
 import { useObjectUrl } from "@/lib/hooks/useObjectUrl";
@@ -35,7 +42,7 @@ const FIT_SCALE = 0.85;
 
 // How far inside the photo's edges the initial selection starts, so its
 // corners sit visibly within the photo rather than on its border.
-const INITIAL_MARGIN = 8;
+const INITIAL_MARGIN = 10;
 
 const CROP_BOX_RESIZE_ACTIONS = new Set<CropperJS.Action>([
   "crop",
@@ -112,17 +119,31 @@ function selectPhotoWithMargin(cropper: CropperJS) {
   cropper.setCropBoxData({ left, top, width: right - left, height: bottom - top });
 }
 
-/** Crop Image (Figma: "Cropped Screen", phone and PC): the photo in a
- *  framed box with an orange-cornered selection; Back returns to the photo
- *  check and the check mark keeps the selection. Reset and the hint sit
- *  above the frame; on phones the screen is full-height without the site
- *  header. */
+/** Crop (Figma: "Cropped Screen"): the photo in a rounded frame, washed out
+ *  around a selection with dark corner marks. "Scan this" crops and analyzes
+ *  it — by way of the allergy step the first time — showing the progress and
+ *  any failure in the pill above the frame; Back and Retake return to the
+ *  camera. */
 export function CropStep() {
   const t = useT();
 
   const rawImage = useCaptureStore((state) => state.rawImage);
   const setCroppedImage = useCaptureStore((state) => state.setCroppedImage);
+  const setFinalImage = useCaptureStore((state) => state.setFinalImage);
   const goToStep = useCaptureStore((state) => state.goToStep);
+  const reset = useCaptureStore((state) => state.reset);
+  const analyzing = useCaptureStore((state) => state.analyzing);
+  const submitErrorReason = useCaptureStore((state) => state.submitErrorReason);
+  const setSubmitErrorReason = useCaptureStore(
+    (state) => state.setSubmitErrorReason,
+  );
+  // Says the photo won't be sent, so a dish list that doesn't match it isn't
+  // mistaken for a bad analysis (dev-mode.md 3).
+  const devMode = useSyncExternalStore(
+    subscribeDevMode,
+    getDevModeSnapshot,
+    getServerDevModeSnapshot,
+  );
 
   const imageUrl = useObjectUrl(rawImage);
   // Read `.cropper` off the element at call time rather than caching the
@@ -131,7 +152,14 @@ export function CropStep() {
   // the DOM element moves on to a second, real instance.
   const cropperElRef = useRef<ReactCropperElement>(null);
   const cropAreaRef = useRef<HTMLDivElement>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [cropErrorMessage, setCropErrorMessage] = useState<string | null>(null);
+  const [compressing, setCompressing] = useState(false);
+  const isBusy = compressing || analyzing;
+  const errorMessage =
+    cropErrorMessage ??
+    (submitErrorReason
+      ? t(`capture.confirming.error.${submitErrorReason}`)
+      : null);
 
   // Touches inside the crop area belong to Cropper.js alone: swallow the
   // browser's default handling so an edge drag isn't taken as a swipe-back
@@ -257,26 +285,52 @@ export function CropStep() {
     }
   };
 
-  const handleNext = () => {
-    const cropper = cropperElRef.current?.cropper;
-    const canvas = cropper?.getCroppedCanvas();
-    if (!canvas) {
-      setErrorMessage(t("capture.cropping.errorCrop"));
+  const analyze = async (cropped: Blob, cropData: CropperJS.Data) => {
+    setCroppedImage(cropped, cropData);
+    const image = await compressPhoto(cropped);
+    setFinalImage(image);
+    setCompressing(false);
+
+    // First-time flow: collect allergies before running AI analysis
+    // (allergy-selection.md 3.1); AllergyStep starts it and hands back.
+    if (!hasStoredAllergySelection()) {
+      goToStep("allergy");
       return;
     }
+    // Technical failures show here via submitErrorReason; success/notFound
+    // move the store on to another step.
+    await runAnalysis(image);
+  };
+
+  const handleScan = () => {
+    const cropper = cropperElRef.current?.cropper;
+    const canvas = cropper?.getCroppedCanvas();
+    if (!cropper || !canvas) {
+      setCropErrorMessage(t("capture.cropping.errorCrop"));
+      return;
+    }
+    const cropData = cropper.getData();
+    setCropErrorMessage(null);
+    setSubmitErrorReason(null);
+    setCompressing(true);
 
     canvas.toBlob(
       (blob) => {
         if (!blob) {
-          setErrorMessage(t("capture.cropping.errorCrop"));
+          setCompressing(false);
+          setCropErrorMessage(t("capture.cropping.errorCrop"));
           return;
         }
-        setErrorMessage(null);
-        setCroppedImage(blob);
+        void analyze(blob, cropData);
       },
       "image/jpeg",
       0.92,
     );
+  };
+
+  const handleRetake = () => {
+    reset();
+    goToStep("capture");
   };
 
   // Only after the user adjusts the crop box itself: pinch and pan must not
@@ -290,85 +344,101 @@ export function CropStep() {
 
   const handleReady = () => {
     const cropper = cropperElRef.current?.cropper;
-    if (cropper) selectPhotoWithMargin(cropper);
+    if (!cropper) return;
+    // Coming back from the allergy step or "not found", the selection that
+    // was scanned is restored.
+    const { cropData } = useCaptureStore.getState();
+    if (cropData) {
+      cropper.setData(cropData);
+      fitCropBoxToView(cropper);
+    } else {
+      selectPhotoWithMargin(cropper);
+    }
   };
 
-  // Back to the view the screen opened with. Cropper.js's reset() restores
-  // its own initial selection (the whole photo), so the margin is applied
-  // again after it.
-  const handleReset = () => {
-    const cropper = cropperElRef.current?.cropper;
-    if (!cropper) return;
-    cropper.reset();
-    selectPhotoWithMargin(cropper);
-  };
+  const progressText = compressing
+    ? t("capture.confirming.compressing")
+    : analyzing
+      ? t(devMode ? "capture.confirming.devModeLoading" : "capture.confirming.analyzing")
+      : null;
 
   return (
-    <CaptureScreen
-      heading={t("capture.cropping.heading")}
-      className="bg-white md:bg-[#f0f0f0]"
-      frameClassName="rounded-[32px] bg-[rgba(41,41,41,0.2)] shadow-[0_0_12px_rgba(0,0,0,0.24)] md:rounded-[40px] md:bg-white md:shadow-[0_0_16px_rgba(0,0,0,0.24)]"
-      topBar={
-        <CaptureTopBar
-          alert={errorMessage !== null}
-          button={
-            <RoundOverlayButton
-              label={t("capture.cropping.reset")}
-              onClick={handleReset}
-              disabled={!imageUrl}
-              icon={<Image src="/images/icons/rotate-left.svg" alt="" width={21} height={21} className="size-[21.33px] md:size-[30px]" />}
-            />
-          }
-        >
-          {errorMessage ?? t("capture.cropping.hint")}
-        </CaptureTopBar>
-      }
-      frame={
-        <>
-          {/* The frame is inset from the page edge: a phone's system
-              back/forward swipe zone sits within ~20px of the screen edge
-              and cannot be disabled from a web page, so the handles are
-              kept out of it. Cropper.js's initial view (viewMode 1) fits
-              the photo to this area like object-fit: contain. */}
-          <div
-            ref={cropAreaRef}
-            className="absolute inset-0 touch-none overscroll-x-none"
-          >
-            {imageUrl && (
-              <Cropper
-                ref={cropperElRef}
-                src={imageUrl}
-                viewMode={1}
-                dragMode="move"
-                movable
-                zoomable
-                cropBoxMovable
-                cropBoxResizable
-                guides={false}
-                center={false}
-                background={false}
-                responsive
-                autoCropArea={1}
-                checkOrientation={false}
-                ready={handleReady}
-                zoom={handleZoom}
-                cropend={handleCropEnd}
-                style={{ height: "100%", width: "100%" }}
-              />
-            )}
-          </div>
-        </>
-      }
-      controls={
-        <DecisionControls
-          label={t("capture.cropping.label")}
-          backLabel={t("capture.cropping.back")}
-          onBack={() => goToStep("review")}
-          nextLabel={t("capture.cropping.next")}
-          onNext={handleNext}
-          nextDisabled={!imageUrl}
+    <div className="flex h-dvh min-h-[32rem] flex-col items-center bg-white px-5 pb-[59px] pt-[53px] font-brand md:h-[calc(100dvh-var(--site-header-height))] md:min-h-[40rem] md:pb-10 md:pt-6">
+      <h1 className="sr-only">{t("capture.cropping.heading")}</h1>
+
+      <div className="w-full max-w-[692px]">
+        <CaptureBackButton
+          label={t("capture.cropping.back")}
+          onClick={handleRetake}
+          disabled={isBusy}
         />
-      }
-    />
+      </div>
+
+      <div className="mb-[10px] flex justify-center">
+        <MessagePill alert={errorMessage !== null && !isBusy}>
+          {progressText ? (
+            <ProgressText text={progressText} />
+          ) : (
+            (errorMessage ?? t(devMode ? "capture.confirming.devModeHint" : "capture.cropping.hint"))
+          )}
+        </MessagePill>
+      </div>
+
+      {/* The frame is inset from the page edge: a phone's system back/forward
+          swipe zone sits within ~20px of the screen edge and cannot be
+          disabled from a web page, so the handles are kept out of it.
+          Cropper.js's initial view (viewMode 1) fits the photo to this area
+          like object-fit: contain. */}
+      <div className="relative min-h-0 w-full max-w-[692px] flex-1 overflow-hidden rounded-[32px] bg-[rgba(41,41,41,0.2)] shadow-[0_0_12px_rgba(0,0,0,0.24)]">
+        <div
+          ref={cropAreaRef}
+          className={`absolute inset-0 touch-none overscroll-x-none ${isBusy ? "pointer-events-none" : ""}`}
+        >
+          {imageUrl && (
+            <Cropper
+              ref={cropperElRef}
+              src={imageUrl}
+              viewMode={1}
+              dragMode="move"
+              movable
+              zoomable
+              cropBoxMovable
+              cropBoxResizable
+              guides={false}
+              center={false}
+              background={false}
+              responsive
+              autoCropArea={1}
+              checkOrientation={false}
+              ready={handleReady}
+              zoom={handleZoom}
+              cropend={handleCropEnd}
+              style={{ height: "100%", width: "100%" }}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="mt-[43px] flex w-full max-w-[362px] shrink-0 justify-between gap-4">
+        <button
+          type="button"
+          onClick={handleRetake}
+          disabled={isBusy}
+          className="flex h-[61px] w-40 items-center justify-center gap-2 rounded-[32px] border-[1.5px] border-[#6a6a6a]/50 px-4 text-base font-bold text-[#564334] transition active:scale-95 disabled:opacity-50"
+        >
+          <Image src="/images/icons/crop-retake.svg" alt="" width={18} height={18} />
+          {t("capture.cropping.retake")}
+        </button>
+        <button
+          type="button"
+          onClick={handleScan}
+          disabled={!imageUrl || isBusy}
+          className="flex h-[61px] w-40 items-center justify-center gap-2 rounded-[32px] bg-[#ff8500] px-4 text-base font-bold text-white transition active:scale-95 disabled:opacity-50"
+        >
+          <Image src="/images/icons/crop-scan.svg" alt="" width={18} height={18} />
+          {t("capture.cropping.scan")}
+        </button>
+      </div>
+    </div>
   );
 }

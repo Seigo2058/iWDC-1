@@ -44,7 +44,7 @@ export function ResultStep() {
       <FoodList
         foods={foods}
         onSelect={handleSelect}
-        onBack={() => goToStep("confirm")}
+        onBack={() => goToStep("crop")}
       />
     );
   }
@@ -57,7 +57,7 @@ export function ResultStep() {
     <FoodDetail
       food={foods[0]}
       capturedPhotoUrl={previewUrl}
-      onBack={() => goToStep("confirm")}
+      onBack={() => goToStep("crop")}
     />
   );
 }
